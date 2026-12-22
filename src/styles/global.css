@@ -1613,11 +1613,25 @@ kbd {
     gap: 50px;
   }
   .book-reading {
-    grid-template-columns: 175px minmax(0, 1fr);
+    /* Keep the chapter rail and the page TOC visible until the narrow mobile layout. */
+    grid-template-columns: 175px minmax(0, 1fr) 200px;
     gap: 30px;
   }
+  .book-reading > .book-navigation {
+    grid-column: 1;
+  }
+  .book-reading > .chapter-body {
+    grid-column: 2;
+  }
   .book-reading > .toc {
-    display: none;
+    display: block;
+    grid-column: 3;
+    width: 100%;
+    margin: 0;
+    font-size: 13px;
+  }
+  .book-reading > .toc summary {
+    font-size: 13px;
   }
   .hero-description {
     font-size: 15px;
@@ -1648,6 +1662,39 @@ kbd {
   }
   .hero-description {
     font-size: 14px;
+  }
+  .book-reading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .book-reading > .book-navigation,
+  .book-reading > .chapter-body,
+  .book-reading > .toc {
+    grid-column: 1;
+    width: 100%;
+    margin: 0;
+  }
+  .book-reading > .book-navigation {
+    grid-row: 1;
+    position: static;
+    margin-bottom: 18px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .book-reading > .book-navigation summary {
+    margin-bottom: 0;
+  }
+  .book-reading > .book-navigation details[open] summary {
+    margin-bottom: 14px;
+  }
+  .book-reading > .toc {
+    grid-row: 2;
+    position: static;
+    margin-bottom: 28px;
+  }
+  .book-reading > .chapter-body {
+    grid-row: 3;
   }
   .hero-buttons {
     gap: 10px;
