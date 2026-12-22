@@ -12,7 +12,11 @@
   --header: rgb(255 255 255 / 0.94);
   --code-bg: #f6f8fa;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --font: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
+  --font:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-mono:
+    "SFMono-Regular", "Cascadia Code", "Roboto Mono", Consolas, "Liberation Mono", monospace;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -39,10 +43,15 @@ html {
 body {
   margin: 0;
   font-family: var(--font);
+  font-size: 16px;
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  text-size-adjust: 100%;
 }
 body:has(dialog[open]) {
   overflow: hidden;
@@ -725,8 +734,9 @@ kbd {
   min-width: 0;
 }
 .prose {
-  font-size: 16px;
+  font-size: clamp(15px, calc(14px + 0.16vw), 17px);
   line-height: 1.95;
+  letter-spacing: 0.012em;
   overflow-wrap: break-word;
 }
 .prose p {
@@ -834,7 +844,9 @@ kbd {
   font-size: 0.85em;
 }
 .prose code {
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  letter-spacing: 0;
 }
 .prose pre {
   position: relative;
@@ -842,8 +854,10 @@ kbd {
   border: 1px solid var(--line);
   border-radius: 9px;
   overflow-x: auto;
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: clamp(13px, calc(12px + 0.15vw), 15px);
   line-height: 1.8;
+  letter-spacing: 0;
   tab-size: 4;
   margin-block: 1.5em;
   background: var(--code-bg) !important;
@@ -884,7 +898,7 @@ kbd {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-mono);
 }
 .code-actions {
   display: flex;
