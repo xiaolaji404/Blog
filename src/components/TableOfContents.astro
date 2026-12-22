@@ -7,15 +7,40 @@ const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3)
 {items.length > 0 && (
   <aside class="toc">
     <details open id="article-toc">
-      <summary>本页目录</summary>
-      <nav aria-label="本页目录">
-        <ol>
-          {items.map((item) => (
-            <li class:list={{ "toc-sub": item.depth === 3 }}>
-              <a href={`#${item.slug}`}>{item.text}</a>
-            </li>
-          ))}
-        </ol>
+      <summary>
+        <span>本页目录</span>
+        <span class="toc-summary-end" aria-hidden="true">
+          <span class="toc-percentage" data-toc-percentage>
+            0%
+          </span>
+          <svg
+            class="toc-chevron"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
+      </summary>
+      <div class="toc-progress" aria-hidden="true">
+        <span></span>
+      </div>
+      <nav class="toc-navigation" aria-label="本页目录">
+        <div class="toc-track">
+          <span class="toc-hover-indicator" aria-hidden="true"></span>
+          <span class="toc-active-indicator" aria-hidden="true"></span>
+          <ol>
+            {items.map((item) => (
+              <li class:list={{ "toc-sub": item.depth === 3 }}>
+                <a href={`#${item.slug}`}>{item.text}</a>
+              </li>
+            ))}
+          </ol>
+        </div>
       </nav>
     </details>
   </aside>

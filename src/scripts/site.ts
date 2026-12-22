@@ -1,3 +1,6 @@
+import { setupToc } from "./toc";
+import { setupHover } from "./hover";
+
 type Theme = "light" | "dark";
 const media = matchMedia("(prefers-color-scheme: dark)");
 const readTheme = (): Theme | null => {
@@ -21,10 +24,8 @@ function applyTheme() {
     ?.setAttribute("content", getComputedStyle(document.body).backgroundColor);
 }
 let pageController: AbortController | undefined;
-let tocObserver: IntersectionObserver | undefined;
 function setup() {
   pageController?.abort();
-  tocObserver?.disconnect();
   pageController = new AbortController();
   const options = { signal: pageController.signal };
   applyTheme();
@@ -106,23 +107,8 @@ function setup() {
     );
     pre.append(button);
   });
-  const toc = document.querySelector<HTMLDetailsElement>("#article-toc");
-  if (toc && matchMedia("(max-width: 1100px)").matches) toc.open = false;
-  const headings = document.querySelectorAll<HTMLElement>("#article-body h2,#article-body h3");
-  tocObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          document.querySelectorAll(".toc a").forEach((a) => a.removeAttribute("aria-current"));
-          document
-            .querySelector(`.toc a[href="#${CSS.escape(entry.target.id)}"]`)
-            ?.setAttribute("aria-current", "location");
-        }
-      }
-    },
-    { rootMargin: "-10% 0px -65% 0px" },
-  );
-  headings.forEach((h) => tocObserver?.observe(h));
+  setupToc(pageController.signal);
+  setupHover(pageController.signal);
   const dialog = document.querySelector<HTMLDialogElement>("#image-preview");
   const preview = dialog?.querySelector("img");
   let previousFocus: HTMLElement | null = null;
@@ -164,7 +150,6 @@ document.addEventListener("astro:before-swap", (event) => {
   const next = (event as unknown as { newDocument: Document }).newDocument;
   next.documentElement.dataset.theme = theme;
   pageController?.abort();
-  tocObserver?.disconnect();
 });
 media.addEventListener("change", (event) => {
   if (!manual) {
