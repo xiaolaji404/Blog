@@ -875,7 +875,7 @@ kbd {
   position: sticky;
   top: 118px;
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
   animation: enter 0.55s 0.08s var(--motion-ease) both;
 }
 .toc summary {
@@ -883,7 +883,7 @@ kbd {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
   list-style: none;
   padding: 4px 0 12px;
@@ -1030,7 +1030,7 @@ kbd {
 }
 .toc-sub a {
   padding-left: 21px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .source-info {
   background: var(--blue-soft);
@@ -1381,6 +1381,73 @@ kbd {
     transform: none;
   }
 }
+/* Balance the side rails so the article itself stays on the screen's centre line. */
+@media (min-width: 1440px) {
+  .reading-page,
+  .book-reading {
+    --reading-width: 800px;
+    --reading-rail-gap: 40px;
+    --reading-toc-width: 280px;
+    width: calc(100% - 64px);
+  }
+  .reading-page > .article-heading {
+    width: var(--reading-width);
+    margin-inline: auto;
+  }
+  .reading-grid,
+  .book-reading {
+    grid-template-columns: minmax(0, 1fr) var(--reading-width) minmax(0, 1fr);
+    column-gap: 0;
+  }
+  .reading-body,
+  .book-reading > .chapter-body {
+    grid-column: 2;
+  }
+  .reading-grid > .toc,
+  .book-reading > .toc {
+    grid-column: 3;
+    width: min(var(--reading-toc-width), calc(100% - var(--reading-rail-gap)));
+    margin-left: var(--reading-rail-gap);
+    font-size: 14px;
+  }
+  .reading-grid > .toc summary,
+  .book-reading > .toc summary {
+    font-size: 14px;
+  }
+  .toc a {
+    padding-block: 9px;
+    line-height: 1.8;
+  }
+  .toc-sub a {
+    font-size: 13px;
+  }
+  .toc-percentage {
+    font-size: 11px;
+  }
+  .book-reading > .book-navigation {
+    grid-column: 1;
+    justify-self: end;
+    width: min(260px, calc(100% - var(--reading-rail-gap)));
+    margin-right: var(--reading-rail-gap);
+    font-size: 14px;
+  }
+}
+@media (min-width: 1920px) {
+  .reading-page,
+  .book-reading {
+    --reading-rail-gap: 56px;
+    --reading-toc-width: 300px;
+  }
+  .reading-grid > .toc,
+  .book-reading > .toc,
+  .reading-grid > .toc summary,
+  .book-reading > .toc summary {
+    font-size: 15px;
+  }
+  .toc-sub a {
+    font-size: 14px;
+  }
+}
 @media (min-width: 1500px) {
   .hero {
     padding-block: 90px 85px;
@@ -1422,7 +1489,7 @@ kbd {
     display: none;
   }
   .reading-page {
-    width: calc(100% - 72px);
+    width: min(800px, calc(100% - 72px));
   }
   .reading-grid {
     grid-template-columns: minmax(0, 1fr);
