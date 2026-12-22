@@ -60,6 +60,8 @@ const chapters = defineCollection({
     book: z.string(),
     slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     order: z.number().int().min(1),
+    section: z.string().min(1).default("章节"),
+    sectionOrder: z.number().int().min(1).default(1),
     draft: z.boolean().default(false),
   }),
 });

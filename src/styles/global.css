@@ -1300,6 +1300,26 @@ kbd {
   display: grid;
   gap: 8px;
 }
+.book-navigation .chapter-section {
+  display: grid;
+  gap: 5px;
+  margin-top: 16px;
+}
+.book-navigation .chapter-section h2 {
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  margin: 0 12px 2px;
+}
+.book-navigation .chapter-section-links {
+  display: grid;
+  gap: 4px;
+}
+.book-navigation .chapter-section-links a {
+  padding-block: 7px;
+}
 .book-navigation nav a {
   padding: 8px 12px;
   color: var(--muted);

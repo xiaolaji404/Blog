@@ -26,5 +26,5 @@ export async function getBooks() {
 export async function getChapters(book: string) {
   return (await getCollection("chapters"))
     .filter((c) => c.data.book === book && (import.meta.env.DEV || !c.data.draft))
-    .sort((a, b) => a.data.order - b.data.order);
+    .sort((a, b) => a.data.sectionOrder - b.data.sectionOrder || a.data.order - b.data.order);
 }

@@ -4,6 +4,8 @@ description: "用延迟上升的模拟故障串起发现、定位、修复和复
 book: observability-from-metrics-to-alerts
 slug: incident-drill
 order: 4
+section: "第二部分 · 实践与治理"
+sectionOrder: 2
 draft: false
 ---
 

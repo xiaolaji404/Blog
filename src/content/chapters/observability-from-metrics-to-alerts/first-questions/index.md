@@ -4,6 +4,8 @@ description: "从四个问题出发，建立可观测性与传统监控之间的
 book: observability-from-metrics-to-alerts
 slug: first-questions
 order: 1
+section: "第一部分 · 认知与起步"
+sectionOrder: 1
 ---
 
 当一个用户说“页面很慢”时，单纯知道某台机器的 CPU 使用率是 80% 并不能直接回答问题。我们还需要知道请求在哪个阶段变慢、影响了多少用户，以及这次变化是否与刚刚发布的版本有关。

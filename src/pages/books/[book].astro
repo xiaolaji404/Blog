@@ -3,7 +3,8 @@ import { render, type CollectionEntry } from "astro:content";
 import Base from "@/layouts/BaseLayout.astro";
 import SourceInfo from "@/components/SourceInfo.astro";
 import Toc from "@/components/TableOfContents.astro";
-import { getBooks, getChapters, bookURL, chapterURL } from "@/lib/content";
+import BookChapterNav from "@/components/BookChapterNav.astro";
+import { getBooks, getChapters } from "@/lib/content";
 export async function getStaticPaths() {
   return (await getBooks()).map((book) => ({ params: { book: book.id }, props: { book } }));
 }
@@ -15,21 +16,7 @@ const { Content, headings } = await render(book);
 
 <Base title={book.data.title} description={book.data.description}>
   <main id="main-content" class="container book-overview book-reading">
-    <aside class="book-navigation">
-      <details open>
-        <summary>{book.data.title}</summary>
-        <nav aria-label="章节导航">
-          <a href={bookURL(book.id)} aria-current="page">
-            本书介绍
-          </a>
-          {chapters.map((chapter) => (
-            <a href={chapterURL(book.id, chapter.id)}>
-              {String(chapter.data.order).padStart(2, "0")} · {chapter.data.title}
-            </a>
-          ))}
-        </nav>
-      </details>
-    </aside>
+    <BookChapterNav book={book} chapters={chapters} />
     <div class="chapter-body">
       <header class="chapter-heading">
         <a href="/books/" class="back-link">
