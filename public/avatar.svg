@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 460" role="img" aria-labelledby="title desc">
+  <title id="title">星陨的橙发人物头像</title>
+  <desc id="desc">浅绿色背景上的橙色蓬松头发人物，闭着眼睛张嘴微笑。</desc>
+  <rect width="460" height="460" fill="#f4fbf5"/>
+  <path d="M17 0v460M443 0v460" stroke="#f1dfb0" stroke-width="8" opacity=".7"/>
+  <path d="M28 0v460M432 0v460" stroke="#fff4d4" stroke-width="4" opacity=".9"/>
+  <path d="M155 460c10-66 21-113 44-136 19-19 40-27 62-30l40 9c35 12 67 37 86 73 13 25 20 52 25 84H155Z" fill="#fffefa" stroke="#3a3028" stroke-width="6" stroke-linejoin="round"/>
+  <path d="m216 300 31 36 39-24 19 25-48 34-55-37Z" fill="#f3f8ed" stroke="#3a3028" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M102 181c-2 49 2 104 22 132 17 24 54 39 93 42 47 4 87-8 111-32 22-22 31-53 28-92l-10-78-216-25Z" fill="#f4f9ed" stroke="#352b25" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M322 222c21-3 37 4 42 17 6 16-8 31-31 34" fill="#f4f9ed" stroke="#352b25" stroke-width="6" stroke-linecap="round"/>
+  <path d="M76 176c14-18 29-28 46-35-13-13-23-24-30-35 23 1 43 5 60 10-7-17-10-31-10-46 23 8 42 18 56 31 1-20 7-41 17-62 13 12 22 27 27 45 21-20 47-33 76-41-4 17-11 32-21 45 26-4 54-3 83 3-8 18-20 33-37 45 23 3 44 10 63 21-15 12-32 20-52 24 20 12 37 27 50 45-22 4-42 2-61-5 14 20 24 41 29 64-21-3-40-12-55-27 3 24 1 47-5 69-19-12-33-29-43-50-7 25-18 46-33 63-12-22-18-45-18-69-14 21-31 39-51 53-8-22-8-45 0-68-19 13-42 21-67 22 8-21 22-39 41-54-22 5-44 4-65-2 13-21 30-37 52-49-24 0-47-7-67-20 20-17 43-27 70-33-25-9-43-20-55-34Z" fill="#f1a739" stroke="#352b25" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M100 177c18-31 43-48 76-53 21-3 44-1 67 7 28 9 52 27 73 53-9-43-35-80-72-100-38-20-87-20-121 1-24 14-42 35-54 63Z" fill="#f6b44c" opacity=".7"/>
+  <path d="M118 139c18-28 39-42 63-45-8 28-7 52 3 76l24-61c12-10 25-17 39-20-5 26-2 51 9 75l22-65c16-8 31-11 45-9-8 29-6 53 6 76l24-55c17 4 31 11 45 22-8 25-22 45-42 60-14 11-24 25-31 42-11-13-18-29-20-48-12 18-27 30-45 36-2-20-1-39 4-57-16 20-34 32-53 36-4-22-2-44 6-66-16 21-36 32-59 35-6-19-5-39 0-57-19 20-39 31-60 34Z" fill="#efa63e" stroke="#352b25" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M137 227c12 8 25 9 39 2M238 226c14 8 28 8 42 0" fill="none" stroke="#352b25" stroke-width="6" stroke-linecap="round"/>
+  <path d="m153 220-7-8M165 219l-2-10M250 218l2-10M263 219l7-8" stroke="#352b25" stroke-width="4" stroke-linecap="round"/>
+  <path d="M192 241c9 4 18 4 26-1" fill="none" stroke="#d8843e" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="215" cy="279" rx="38" ry="29" fill="#f29e84" stroke="#352b25" stroke-width="6"/>
+  <path d="M184 279c18 7 39 7 62 0" fill="none" stroke="#d77d6d" stroke-width="4" stroke-linecap="round"/>
+  <path d="M126 264c8 5 17 7 27 6M281 262c9 2 17 0 25-5" fill="none" stroke="#e78c84" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+  <path d="M102 172c-12 28-20 58-22 88M121 152c-14 19-23 40-27 63M322 151c14 22 22 46 24 72M345 174c11 20 17 41 18 63" fill="none" stroke="#c9782f" stroke-width="5" stroke-linecap="round"/>
+</svg>
