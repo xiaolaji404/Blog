@@ -40,7 +40,7 @@ npm run verify
 
 - `src/config.ts`：姓名、简介与社交链接。
 - `src/pages/about.astro`：关于页面正文。
-- `public/avatar.png`：个人头像，当前来自你的 GitHub。
+- `public/avatar.svg`：首页与关于页使用的矢量头像，原图保存在 `public/avatar.png`。
 - `src/styles/global.css`：统一的配色、排版、布局与响应式样式。
 - `public/share.png`：分享封面，SVG 源文件为 `public/share.svg`。
 
