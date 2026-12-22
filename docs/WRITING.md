@@ -94,9 +94,7 @@ title: "第一章：开始"
 slug: intro
 book: my-book
 order: 1
-section: "第一部分 · 基础"
 sectionSlug: basics
-sectionOrder: 1
 description: "本章简介。"
 draft: false
 ---
@@ -105,20 +103,18 @@ draft: false
 正文。
 ```
 
-一本书的所有内容都放在同一个目录下：`src/content/books/my-book/book.md`、`src/content/books/my-book/chapters/01-basics/01-intro/index.md` 以及章节资源。书籍地址为 `/books/my-book/`，章节地址为 `/books/my-book/intro/`，分组页地址为 `/books/my-book/category/basics/`。左侧分组标题本身可以点击进入分组页，分组页会列出该部分的所有文档。不同书籍可以使用相同章节 slug；同一本书中的章节 slug 和 order 必须唯一。`section` 是左侧分组名称，`sectionSlug` 决定分组页固定地址，`sectionOrder` 控制分组顺序；章节仍按 `order` 排列。章节图片使用相对路径，例如 `![架构图](./architecture.png)`。建议用 `01-basics/01-intro` 这样的数字前缀体现目录层级，网站固定地址仍然由 frontmatter 的 `slug` 决定。不填写 `section` 时会归入“章节”分组。
+一本书的所有内容都放在同一个目录下：`src/content/books/my-book/book.md`、`src/content/books/my-book/chapters/01-基础/01-intro/index.md` 以及章节资源。书籍地址为 `/books/my-book/`，章节地址为 `/books/my-book/intro/`，分组页地址为 `/books/my-book/category/basics/`。左侧一级分组标题直接取自 `chapters/` 下的一级目录名（会去掉前面的数字前缀），`sectionSlug` 只用于生成分组页地址。章节图片使用相对路径，例如 `![架构图](./architecture.png)`。建议用 `01-基础/01-intro` 这样的数字前缀体现代码目录层级，网站固定地址仍然由 frontmatter 的 `slug` 决定。
 
 ### 章节顺序
 
 章节导航不依赖文件名排序，而是由 frontmatter 明确控制：
 
 ```yaml
-section: "第一部分 · 基础"
 sectionSlug: basics
-sectionOrder: 1
 order: 2
 ```
 
-`sectionOrder` 控制一级分组顺序，`order` 控制章节顺序。目录名中的 `01`、`02` 只是帮助你在编辑器中快速识别层级；调整顺序时请同步修改 frontmatter，避免代码目录和网站导航不一致。
+一级分组由目录层级决定；章节加载顺序只由 `order` 控制。目录名中的 `01`、`02` 只是帮助你在编辑器中快速识别层级，不参与网站排序。调整章节顺序时只需要修改 frontmatter 的 `order`，无需重命名目录。
 
 `status` 为 `updating`（更新中）或 `completed`（已完成）。图书介绍也支持 `source` 原作信息。
 

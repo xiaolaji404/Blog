@@ -4,9 +4,7 @@ description: "用四个黄金信号建立最小指标集，并把技术指标连
 book: observability-from-metrics-to-alerts
 slug: metrics-and-sli
 order: 2
-section: "第一部分 · 认知与起步"
 sectionSlug: getting-started
-sectionOrder: 1
 draft: false
 ---
 

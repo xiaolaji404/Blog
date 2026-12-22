@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { bookURL, chapterURL } from "@/lib/content";
+import { bookURL, chapterSection, chapterURL } from "@/lib/content";
 type Props = {
   book: CollectionEntry<"books">;
   chapters: CollectionEntry<"chapters">[];
@@ -12,13 +12,15 @@ const sections = new Map<
   { title: string; slug: string; order: number; chapters: CollectionEntry<"chapters">[] }
 >();
 for (const chapter of chapters) {
-  const key = `${chapter.data.sectionOrder}:${chapter.data.section}`;
+  const section = chapterSection(chapter);
+  const key = section.slug;
   const group = sections.get(key) ?? {
-    title: chapter.data.section,
-    slug: chapter.data.sectionSlug,
-    order: chapter.data.sectionOrder,
+    title: section.title,
+    slug: section.slug,
+    order: chapter.data.order,
     chapters: [],
   };
+  group.order = Math.min(group.order, chapter.data.order);
   group.chapters.push(chapter);
   sections.set(key, group);
 }

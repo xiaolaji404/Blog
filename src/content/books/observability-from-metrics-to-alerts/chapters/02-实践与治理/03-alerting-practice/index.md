@@ -4,9 +4,7 @@ description: "从告警分级、抑制和路由开始，建立不打扰但可靠
 book: observability-from-metrics-to-alerts
 slug: alerting-practice
 order: 3
-section: "第二部分 · 实践与治理"
 sectionSlug: operations-and-practice
-sectionOrder: 2
 draft: false
 ---
 

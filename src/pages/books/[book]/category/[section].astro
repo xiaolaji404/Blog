@@ -2,7 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import Base from "@/layouts/BaseLayout.astro";
 import BookChapterNav from "@/components/BookChapterNav.astro";
-import { getBooks, getChapters, chapterURL } from "@/lib/content";
+import { chapterSection, getBooks, getChapters, chapterURL } from "@/lib/content";
 
 export async function getStaticPaths() {
   const paths = [];
@@ -10,7 +10,7 @@ export async function getStaticPaths() {
     const chapters = await getChapters(book.id);
     const sections = new Map<string, CollectionEntry<"chapters">[]>();
     for (const chapter of chapters) {
-      const list = sections.get(chapter.data.sectionSlug) ?? [];
+      const list = sections.get(chapterSection(chapter).slug) ?? [];
       list.push(chapter);
       sections.set(chapter.data.sectionSlug, list);
     }
@@ -30,8 +30,8 @@ type Props = {
   sectionChapters: CollectionEntry<"chapters">[];
 };
 const { book, chapters, sectionChapters } = Astro.props;
-const section = sectionChapters[0].data.section;
-const sectionSlug = sectionChapters[0].data.sectionSlug;
+const section = chapterSection(sectionChapters[0]).title;
+const sectionSlug = chapterSection(sectionChapters[0]).slug;
 ---
 
 <Base
