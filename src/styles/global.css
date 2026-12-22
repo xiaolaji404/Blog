@@ -1190,19 +1190,59 @@ kbd {
   gap: 20px;
 }
 .book-card {
+  position: relative;
+  isolation: isolate;
   display: block;
   padding: 30px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
-  transition: transform 0.2s;
+  overflow: hidden;
+  box-shadow: 0 1px 0 transparent;
+  animation: book-card-enter 0.55s var(--motion-ease) both;
+  transition:
+    transform 0.3s var(--motion-ease),
+    border-color 0.3s var(--motion-ease),
+    box-shadow 0.3s var(--motion-ease);
+}
+.book-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(
+    220px circle at 0% 0%,
+    color-mix(in srgb, var(--blue) 12%, transparent),
+    transparent 72%
+  );
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.35s var(--motion-ease),
+    transform 0.45s var(--motion-ease);
+}
+.book-card:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.book-card:nth-child(3) {
+  animation-delay: 0.16s;
 }
 .book-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--blue) 36%, var(--line));
+  box-shadow: var(--shadow);
+}
+.book-card:hover::before {
+  opacity: 1;
+  transform: none;
 }
 .book-card > svg {
   color: var(--blue);
   margin-bottom: 24px;
+  transition: transform 0.4s var(--motion-ease);
+}
+.book-card:hover > svg {
+  transform: translateY(-3px) rotate(-5deg) scale(1.05);
 }
 .book-card > span {
   font-size: 11px;
@@ -1257,12 +1297,39 @@ kbd {
 }
 .chapter-index li {
   border-bottom: 1px solid var(--line);
+  overflow: hidden;
 }
 .chapter-index a {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 22px;
   padding-block: 20px;
+  transition:
+    color 0.25s var(--motion-ease),
+    padding-inline 0.35s var(--motion-ease),
+    background-color 0.25s var(--motion-ease);
+}
+.chapter-index a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--blue);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 0.3s var(--motion-ease);
+}
+.chapter-index a:hover,
+.chapter-index a:focus-visible {
+  padding-inline: 14px;
+  background: var(--blue-soft);
+}
+.chapter-index a:hover::before,
+.chapter-index a:focus-visible::before {
+  transform: scaleY(1);
 }
 .chapter-index a > span {
   color: var(--muted);
@@ -1295,6 +1362,11 @@ kbd {
   font-size: 14px;
   font-weight: 650;
   margin-bottom: 20px;
+  cursor: pointer;
+  transition: color 0.2s var(--motion-ease);
+}
+.book-navigation summary:hover {
+  color: var(--blue);
 }
 .book-navigation nav {
   display: grid;
@@ -1323,9 +1395,37 @@ kbd {
   padding-block: 7px;
 }
 .book-navigation nav a {
+  position: relative;
   padding: 8px 12px;
   color: var(--muted);
   border-radius: 5px;
+  transition:
+    color 0.2s var(--motion-ease),
+    background-color 0.2s var(--motion-ease),
+    transform 0.25s var(--motion-ease);
+}
+.book-navigation nav a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--blue);
+  transform: scaleY(0);
+  transition: transform 0.25s var(--motion-ease);
+}
+.book-navigation nav a:hover,
+.book-navigation nav a:focus-visible {
+  color: var(--blue);
+  background: var(--blue-soft);
+  transform: translateX(3px);
+}
+.book-navigation nav a:hover::before,
+.book-navigation nav a:focus-visible::before,
+.book-navigation nav a[aria-current]::before {
+  transform: scaleY(1);
 }
 .book-navigation a[aria-current] {
   background: var(--blue-soft);
@@ -1499,6 +1599,16 @@ kbd {
   from {
     opacity: 0;
     transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes book-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
   }
   to {
     opacity: 1;
