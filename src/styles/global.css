@@ -1,21 +1,21 @@
 :root {
   color-scheme: light;
-  --bg: #faf8f2;
-  --text: #302c25;
-  --muted: #70695c;
-  --line: #e3dece;
-  --surface: #f0f2e8;
-  --card: #fffdf7;
-  --accent: #a24c16;
-  --accent-soft: #f6e9d8;
-  --sage: #63734c;
-  --button-bg: #a24c16;
-  --button-hover: #863c10;
-  --button-text: #fffaf0;
-  --shadow-color: 68 53 31;
+  --bg: #faf7f2;
+  --text: #332c27;
+  --muted: #74665d;
+  --line: #e4d9cd;
+  --surface: #f2ebe2;
+  --card: #fffaf5;
+  --accent: #a34c24;
+  --accent-soft: #f8e6d6;
+  --secondary: #806047;
+  --button-bg: #a34c24;
+  --button-hover: #853b1b;
+  --button-text: #fffaf5;
+  --shadow-color: 67 43 28;
   --shadow: 0 12px 32px rgb(var(--shadow-color) / 9%);
-  --header: rgb(250 248 242 / 0.94);
-  --code-bg: #f3f1e8;
+  --header: rgb(250 247 242 / 0.94);
+  --code-bg: #f3ece4;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
@@ -25,22 +25,22 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #181d19;
-  --text: #ece8db;
-  --muted: #b1b3a3;
-  --line: #353d33;
-  --surface: #212921;
-  --card: #1e261f;
-  --accent: #f1b568;
-  --accent-soft: #3b3021;
-  --sage: #a9bc90;
-  --button-bg: #f1b568;
-  --button-hover: #ffc982;
-  --button-text: #282015;
+  --bg: #211b18;
+  --text: #f0e6da;
+  --muted: #bfb0a2;
+  --line: #463930;
+  --surface: #2b231e;
+  --card: #2e251f;
+  --accent: #edb071;
+  --accent-soft: #493020;
+  --secondary: #ceae90;
+  --button-bg: #edb071;
+  --button-hover: #ffc58c;
+  --button-text: #2b1e15;
   --shadow-color: 0 0 0;
   --shadow: 0 12px 32px rgb(var(--shadow-color) / 24%);
-  --header: rgb(24 29 25 / 0.94);
-  --code-bg: #1d241e;
+  --header: rgb(33 27 24 / 0.94);
+  --code-bg: #271f1a;
 }
 * {
   box-sizing: border-box;
@@ -417,7 +417,7 @@ kbd {
   display: grid;
   gap: 26px;
   font-size: 12px;
-  color: var(--sage);
+  color: var(--secondary);
 }
 .profile-interests span::before {
   display: block;
@@ -1443,7 +1443,7 @@ kbd {
   margin-top: 16px;
 }
 .book-navigation .chapter-section-title {
-  color: var(--sage);
+  color: var(--secondary);
   display: block;
   font-size: 11px;
   font-weight: 700;

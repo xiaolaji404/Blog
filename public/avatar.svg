@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="460" height="460" viewBox="0 0 460 460" role="img" aria-labelledby="avatar-title">
   <title id="avatar-title">星陨的橙发人物头像</title>
   <defs>
-    <linearGradient id="paper" x2=".24" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fcfbf4"/><stop offset=".52" stop-color="#effbf4"/><stop offset="1" stop-color="#f8fcf5"/></linearGradient>
-    <linearGradient id="edge"><stop stop-color="#efdfb2"/><stop offset=".072" stop-color="#f4e4ba"/><stop offset=".09" stop-color="#f4fbef" stop-opacity="0"/><stop offset=".877" stop-color="#f4fbef" stop-opacity="0"/><stop offset=".895" stop-color="#e5e4c4"/><stop offset=".92" stop-color="#f6deb4"/><stop offset="1" stop-color="#f3dfb6"/></linearGradient>
+    <linearGradient id="paper" x2=".24" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fffaf4"/><stop offset=".52" stop-color="#faf3e9"/><stop offset="1" stop-color="#fff8ef"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#eedcc4"/><stop offset=".072" stop-color="#f3e4d0"/><stop offset=".09" stop-color="#fff7ec" stop-opacity="0"/><stop offset=".877" stop-color="#fff7ec" stop-opacity="0"/><stop offset=".895" stop-color="#ead9c4"/><stop offset=".92" stop-color="#f1dfc8"/><stop offset="1" stop-color="#efddc6"/></linearGradient>
     <linearGradient id="hair" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#f6bc66"/><stop offset=".45" stop-color="#f2af56"/><stop offset="1" stop-color="#edaa54"/></linearGradient>
-    <linearGradient id="face" x2=".18" y2="1"><stop stop-color="#eff6d9"/><stop offset="1" stop-color="#f5fbe7"/></linearGradient>
+    <linearGradient id="face" x2=".18" y2="1"><stop stop-color="#fff1e1"/><stop offset="1" stop-color="#fff4e8"/></linearGradient>
     <linearGradient id="mouth" x2="0" y2="1"><stop stop-color="#eeb091"/><stop offset=".68" stop-color="#f2b897"/><stop offset="1" stop-color="#e7a889"/></linearGradient>
   </defs>
   <rect width="460" height="460" fill="url(#paper)"/>
   <rect width="460" height="460" fill="url(#edge)"/>
-  <path fill="#f5fbf3" d="M160 460Q179 367 208 333L272 298 287 312Q382 347 405 460Z"/>
+  <path fill="#fffcf8" d="M160 460Q179 367 208 333L272 298 287 312Q382 347 405 460Z"/>
   <path fill="url(#face)" d="M111 186Q100 240 108 264L103 302Q145 324 193 330Q231 330 263 298Q290 301 309 278Q327 247 318 227L278 187 211 156Z"/>
   <path fill="url(#hair)" d="M59 239Q65 212 80 178Q76 148 92 123Q98 110 108 110L77 106Q103 87 135 79Q152 60 178 47Q201 33 217 20L214 51Q242 45 269 53Q295 48 317 40Q315 60 298 78Q328 86 353 96L367 98 341 116Q359 135 359 145Q361 177 391 194L352 194Q359 210 355 230L366 248 332 238 339 274 318 266Q327 241 313 229Q299 217 286 245L276 219 268 246Q241 212 208 154Q203 189 195 229Q178 213 155 139Q149 173 139 194L137 239Q121 221 120 177L106 264 102 257 80 265 95 237 97 201Q78 217 59 239Z"/>
   <path fill="url(#mouth)" d="M178 325Q167 307 185 286Q200 269 227 271Q256 272 261 295Q259 307 234 318Q202 333 178 325Z"/>
