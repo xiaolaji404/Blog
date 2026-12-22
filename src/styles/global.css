@@ -1,16 +1,21 @@
 :root {
   color-scheme: light;
-  --bg: #fff;
-  --text: #171c28;
-  --muted: #717988;
-  --line: #e6e9ef;
-  --surface: #f5f7fb;
-  --card: #fff;
-  --blue: #245fe5;
-  --blue-soft: #edf3ff;
-  --shadow: 0 12px 32px #182d5910;
-  --header: rgb(255 255 255 / 0.94);
-  --code-bg: #f6f8fa;
+  --bg: #faf8f2;
+  --text: #302c25;
+  --muted: #70695c;
+  --line: #e3dece;
+  --surface: #f0f2e8;
+  --card: #fffdf7;
+  --accent: #a24c16;
+  --accent-soft: #f6e9d8;
+  --sage: #63734c;
+  --button-bg: #a24c16;
+  --button-hover: #863c10;
+  --button-text: #fffaf0;
+  --shadow-color: 68 53 31;
+  --shadow: 0 12px 32px rgb(var(--shadow-color) / 9%);
+  --header: rgb(250 248 242 / 0.94);
+  --code-bg: #f3f1e8;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
@@ -20,17 +25,22 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0c0f14;
-  --text: #eef1f7;
-  --muted: #a1a9b9;
-  --line: #282e3a;
-  --surface: #141a25;
-  --card: #11161e;
-  --blue: #8bb1ff;
-  --blue-soft: #172742;
-  --shadow: 0 12px 32px #0002;
-  --header: rgb(12 15 20 / 0.94);
-  --code-bg: #151b25;
+  --bg: #181d19;
+  --text: #ece8db;
+  --muted: #b1b3a3;
+  --line: #353d33;
+  --surface: #212921;
+  --card: #1e261f;
+  --accent: #f1b568;
+  --accent-soft: #3b3021;
+  --sage: #a9bc90;
+  --button-bg: #f1b568;
+  --button-hover: #ffc982;
+  --button-text: #282015;
+  --shadow-color: 0 0 0;
+  --shadow: 0 12px 32px rgb(var(--shadow-color) / 24%);
+  --header: rgb(24 29 25 / 0.94);
+  --code-bg: #1d241e;
 }
 * {
   box-sizing: border-box;
@@ -101,11 +111,11 @@ button {
   border: 0;
 }
 ::selection {
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--accent);
   outline-offset: 5px;
   border-radius: 3px;
 }
@@ -132,8 +142,8 @@ button {
   z-index: 200;
   left: 20px;
   top: -80px;
-  background: var(--blue);
-  color: var(--bg);
+  background: var(--accent);
+  color: var(--button-text);
   padding: 12px 20px;
 }
 .skip-link:focus {
@@ -160,7 +170,7 @@ button {
   white-space: nowrap;
 }
 .brand-period {
-  color: var(--blue);
+  color: var(--accent);
 }
 #main-navigation {
   display: flex;
@@ -177,7 +187,7 @@ button {
 }
 #main-navigation a:hover,
 #main-navigation a[aria-current] {
-  color: var(--blue);
+  color: var(--accent);
 }
 #main-navigation a::after {
   content: "";
@@ -186,7 +196,7 @@ button {
   width: 16px;
   height: 2px;
   border-radius: 2px;
-  background: var(--blue);
+  background: var(--accent);
   left: 50%;
   transform: translateX(-50%) scaleX(0);
   transition: transform 0.3s var(--motion-ease);
@@ -211,8 +221,8 @@ button {
     transform 0.3s var(--motion-ease);
 }
 .icon-button:hover {
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .icon-button svg {
   transition: transform 0.4s var(--motion-ease);
@@ -263,7 +273,7 @@ kbd {
   display: inline-block;
   width: 18px;
   height: 2px;
-  background: var(--blue);
+  background: var(--accent);
   margin: 0 9px 4px 0;
 }
 .hero {
@@ -324,20 +334,21 @@ kbd {
   transform: translateX(3px);
 }
 .button.primary {
-  background: #245fe5;
-  color: white;
-  border: 1px solid #245fe5;
+  background: var(--button-bg);
+  color: var(--button-text);
+  border: 1px solid var(--button-bg);
 }
 .button.primary:hover {
-  background: #174bc0;
+  background: var(--button-hover);
+  border-color: var(--button-hover);
 }
 .button.secondary {
   border: 1px solid var(--line);
   background: var(--card);
 }
 .button.secondary:hover {
-  border-color: var(--blue);
-  color: var(--blue);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .hero-footnote {
   font-size: 12px;
@@ -367,7 +378,7 @@ kbd {
   pointer-events: none;
   background: radial-gradient(
     circle at var(--glow-x, 50%) var(--glow-y, 50%),
-    color-mix(in srgb, var(--blue) 18%, transparent),
+    color-mix(in srgb, var(--accent) 18%, transparent),
     transparent 38%
   );
   opacity: 0;
@@ -378,7 +389,7 @@ kbd {
   position: absolute;
   pointer-events: none;
   inset: 1px;
-  border: 1px solid color-mix(in srgb, var(--blue) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
   border-radius: 23px;
   opacity: 0;
   transform: translateZ(1px);
@@ -397,7 +408,7 @@ kbd {
   object-fit: cover;
   border-radius: 14px;
   transform: translateZ(18px);
-  box-shadow: 0 12px 24px rgb(16 30 60 / 12%);
+  box-shadow: 0 12px 24px rgb(var(--shadow-color) / 12%);
   transition:
     transform 0.4s var(--motion-ease),
     box-shadow 0.4s var(--motion-ease);
@@ -406,13 +417,14 @@ kbd {
   display: grid;
   gap: 26px;
   font-size: 12px;
+  color: var(--sage);
 }
 .profile-interests span::before {
   display: block;
   content: "";
   width: 15px;
   height: 2px;
-  background: var(--blue);
+  background: var(--accent);
   margin-bottom: 9px;
 }
 .profile-note {
@@ -447,7 +459,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--blue);
+  color: var(--accent);
   font-size: 13px;
   font-weight: 500;
 }
@@ -461,7 +473,7 @@ kbd {
   color: var(--muted);
 }
 .subtle:hover {
-  color: var(--blue);
+  color: var(--accent);
 }
 .topic-grid {
   display: grid;
@@ -481,12 +493,12 @@ kbd {
     box-shadow 0.2s;
 }
 .topic-card:hover {
-  border-color: color-mix(in srgb, var(--blue) 45%, var(--line));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
   transform: translateY(-4px);
   box-shadow: var(--shadow);
 }
 .topic-icon {
-  color: var(--blue);
+  color: var(--accent);
   margin-bottom: 24px;
 }
 .topic-card h3,
@@ -532,8 +544,8 @@ kbd {
   font-size: 11px;
 }
 .type-label {
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: 10px;
   padding: 2px 6px;
   border-radius: 4px;
@@ -562,7 +574,7 @@ kbd {
     transform 0.2s;
 }
 .post-card .post-title a:hover {
-  color: var(--blue);
+  color: var(--accent);
 }
 .post-card .post-title a:hover svg {
   opacity: 1;
@@ -651,7 +663,7 @@ kbd {
   gap: 6px;
 }
 .footer-main nav a:hover {
-  color: var(--blue);
+  color: var(--accent);
 }
 .footer-bottom {
   border-top: 1px solid var(--line);
@@ -688,7 +700,7 @@ kbd {
   margin-bottom: 20px;
 }
 .back-link:hover {
-  color: var(--blue);
+  color: var(--accent);
 }
 .article-list {
   max-width: 850px;
@@ -719,8 +731,8 @@ kbd {
   color: var(--muted);
 }
 .post-filters button[aria-pressed="true"] {
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .post-filters > span {
   font-size: 11px;
@@ -804,13 +816,13 @@ kbd {
   margin-block: 1.5em 0.6em;
 }
 .prose a {
-  color: var(--blue);
+  color: var(--accent);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--blue) 35%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
   text-underline-offset: 4px;
 }
 .prose a:hover {
-  text-decoration-color: var(--blue);
+  text-decoration-color: var(--accent);
 }
 .prose strong {
   font-weight: 650;
@@ -828,7 +840,7 @@ kbd {
   color: var(--muted);
 }
 .prose blockquote {
-  border-left: 3px solid var(--blue);
+  border-left: 3px solid var(--accent);
   margin: 1.5em 0;
   padding: 4px 20px;
   color: var(--muted);
@@ -962,9 +974,9 @@ kbd {
     background 0.2s;
 }
 .code-actions button:is(:hover, :focus-visible, [aria-pressed="true"]) {
-  color: var(--blue);
-  border-color: var(--blue);
-  background: var(--blue-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 .prose .code-block pre {
   margin: 0;
@@ -982,8 +994,8 @@ kbd {
 .code-block .highlighted-line {
   display: inline-block;
   width: 100%;
-  background: var(--blue-soft);
-  box-shadow: -3px 0 var(--blue);
+  background: var(--accent-soft);
+  box-shadow: -3px 0 var(--accent);
 }
 .code-block pre .line {
   min-height: 1.8em;
@@ -1079,7 +1091,7 @@ kbd {
   }
 }
 .toc summary:hover .toc-chevron {
-  color: var(--blue);
+  color: var(--accent);
 }
 .toc-progress {
   height: 2px;
@@ -1091,7 +1103,7 @@ kbd {
 .toc-progress > span {
   display: block;
   height: 100%;
-  background: var(--blue);
+  background: var(--accent);
   transform: scaleX(var(--reading-progress, 0));
   transform-origin: left;
   transition: transform 0.16s linear;
@@ -1130,7 +1142,7 @@ kbd {
   left: 0;
   width: 3px;
   border-radius: 3px;
-  background: var(--blue);
+  background: var(--accent);
   height: var(--active-height, 0px);
   transform: translateY(var(--active-y, 0px));
 }
@@ -1139,7 +1151,7 @@ kbd {
   right: 0;
   z-index: -1;
   border-radius: 7px;
-  background: var(--blue-soft);
+  background: var(--accent-soft);
   height: var(--hover-height, 0px);
   transform: translateY(var(--hover-y, 0px));
 }
@@ -1166,10 +1178,10 @@ kbd {
 }
 .toc a:is(:hover, :focus-visible),
 .toc a[aria-current] {
-  color: var(--blue);
+  color: var(--accent);
 }
 .toc a[aria-current] {
-  background: color-mix(in srgb, var(--blue-soft) 55%, transparent);
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
 }
 .toc a:active {
   transform: translateX(2px) scale(0.98);
@@ -1182,10 +1194,10 @@ kbd {
   font-size: 12px;
 }
 .source-info {
-  background: var(--blue-soft);
+  background: var(--accent-soft);
   padding: 18px 22px;
   border-radius: 8px;
-  border-left: 3px solid var(--blue);
+  border-left: 3px solid var(--accent);
   margin-bottom: 26px;
 }
 .source-info > a {
@@ -1193,7 +1205,7 @@ kbd {
   font-size: 15px;
   font-weight: 600;
   margin: 6px 0;
-  color: var(--blue);
+  color: var(--accent);
 }
 .source-info p {
   font-size: 12px;
@@ -1235,7 +1247,7 @@ kbd {
   text-align: right;
 }
 .adjacent-posts a:hover strong {
-  color: var(--blue);
+  color: var(--accent);
 }
 .book-grid {
   display: grid;
@@ -1265,7 +1277,7 @@ kbd {
   inset: 0;
   background: radial-gradient(
     220px circle at 0% 0%,
-    color-mix(in srgb, var(--blue) 12%, transparent),
+    color-mix(in srgb, var(--accent) 12%, transparent),
     transparent 72%
   );
   opacity: 0;
@@ -1282,7 +1294,7 @@ kbd {
 }
 .book-card:hover {
   transform: translateY(-6px);
-  border-color: color-mix(in srgb, var(--blue) 36%, var(--line));
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--line));
   box-shadow: var(--shadow);
 }
 .book-card:hover::before {
@@ -1290,7 +1302,7 @@ kbd {
   transform: none;
 }
 .book-card > svg {
-  color: var(--blue);
+  color: var(--accent);
   margin-bottom: 24px;
   transition: transform 0.4s var(--motion-ease);
 }
@@ -1370,7 +1382,7 @@ kbd {
   top: 0;
   bottom: 0;
   width: 3px;
-  background: var(--blue);
+  background: var(--accent);
   transform: scaleY(0);
   transform-origin: center;
   transition: transform 0.3s var(--motion-ease);
@@ -1378,7 +1390,7 @@ kbd {
 .chapter-index a:hover,
 .chapter-index a:focus-visible {
   padding-inline: 14px;
-  background: var(--blue-soft);
+  background: var(--accent-soft);
 }
 .chapter-index a:hover::before,
 .chapter-index a:focus-visible::before {
@@ -1419,7 +1431,7 @@ kbd {
   transition: color 0.2s var(--motion-ease);
 }
 .book-navigation summary:hover {
-  color: var(--blue);
+  color: var(--accent);
 }
 .book-navigation nav {
   display: grid;
@@ -1431,7 +1443,7 @@ kbd {
   margin-top: 16px;
 }
 .book-navigation .chapter-section-title {
-  color: var(--text);
+  color: var(--sage);
   display: block;
   font-size: 11px;
   font-weight: 700;
@@ -1465,14 +1477,14 @@ kbd {
   bottom: 8px;
   width: 2px;
   border-radius: 2px;
-  background: var(--blue);
+  background: var(--accent);
   transform: scaleY(0);
   transition: transform 0.25s var(--motion-ease);
 }
 .book-navigation nav a:hover,
 .book-navigation nav a:focus-visible {
-  color: var(--blue);
-  background: var(--blue-soft);
+  color: var(--accent);
+  background: var(--accent-soft);
   transform: translateX(3px);
 }
 .book-navigation nav a:hover::before,
@@ -1481,8 +1493,8 @@ kbd {
   transform: scaleY(1);
 }
 .book-navigation a[aria-current] {
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .chapter-body {
   min-width: 0;
@@ -1553,7 +1565,7 @@ kbd {
   padding-block: 55px 85px;
 }
 #search {
-  --pagefind-ui-primary: var(--blue);
+  --pagefind-ui-primary: var(--accent);
   --pagefind-ui-text: var(--text);
   --pagefind-ui-background: var(--bg);
   --pagefind-ui-border: var(--line);
@@ -1563,7 +1575,7 @@ kbd {
   --pagefind-ui-border-radius: 8px;
 }
 #search a {
-  color: var(--blue);
+  color: var(--accent);
 }
 #search input {
   font-weight: 400;
@@ -1622,15 +1634,15 @@ kbd {
   opacity: 0;
   background: radial-gradient(
     260px circle at var(--pointer-x, 50%) var(--pointer-y, 50%),
-    color-mix(in srgb, var(--blue) 9%, transparent),
+    color-mix(in srgb, var(--accent) 9%, transparent),
     transparent 85%
   );
   transition: opacity 0.35s;
 }
 @media (hover: hover) and (pointer: fine) {
   .profile-panel.hero-3d:hover {
-    border-color: color-mix(in srgb, var(--blue) 35%, var(--line));
-    box-shadow: 0 18px 42px rgb(16 30 60 / 14%);
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+    box-shadow: 0 18px 42px rgb(var(--shadow-color) / 14%);
   }
   .profile-panel.hero-3d:hover::before,
   .profile-panel.hero-3d:hover::after {
@@ -1638,14 +1650,14 @@ kbd {
   }
   .profile-panel.hero-3d:hover .profile-portrait img {
     transform: translateZ(26px) scale(1.015);
-    box-shadow: 0 18px 30px rgb(16 30 60 / 18%);
+    box-shadow: 0 18px 30px rgb(var(--shadow-color) / 18%);
   }
   .motion-surface:hover::before {
     opacity: 1;
   }
   .topic-card:hover .topic-arrow {
     transform: translateX(4px);
-    color: var(--blue);
+    color: var(--accent);
   }
   .topic-card:hover .topic-icon svg {
     transform: translateY(-2px) rotate(-6deg);
@@ -1654,7 +1666,7 @@ kbd {
     transform: translateX(3px);
   }
   .post-card:hover .post-title a {
-    color: var(--blue);
+    color: var(--accent);
   }
   .post-card:hover .post-title a svg {
     opacity: 1;
