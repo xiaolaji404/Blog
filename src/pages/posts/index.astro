@@ -1,0 +1,43 @@
+---
+import Base from "@/layouts/BaseLayout.astro";
+import PostCard from "@/components/PostCard.astro";
+import { getPosts } from "@/lib/content";
+const posts = await getPosts();
+---
+
+<Base title="文章" description="运维实践、技术译文与阅读思考。">
+  <main id="main-content" class="container listing-page">
+    <header class="page-heading">
+      <p class="eyebrow">实践与记录</p>
+      <h1>
+        全部文章<span class="brand-period">.</span>
+      </h1>
+      <p>记录解决问题的过程，也留下阅读与思考的痕迹。</p>
+    </header>
+    <div class="post-filters" role="group" aria-label="筛选文章类型">
+      {[
+        { value: "all", label: "全部" },
+        { value: "original", label: "原创" },
+        { value: "translation", label: "译文" },
+        { value: "interpretation", label: "解读" },
+      ].map((item, index) => (
+        <button type="button" data-filter={item.value} aria-pressed={index === 0}>
+          {item.label}
+        </button>
+      ))}
+      <span id="post-count" aria-live="polite">
+        {posts.length} 篇文章
+      </span>
+    </div>
+    <div class="article-list">
+      {posts.map((post) => (
+        <div data-post-type={post.data.type}>
+          <PostCard post={post} heading="h2" />
+        </div>
+      ))}
+    </div>
+    <p class="empty-state" id="filter-empty" hidden>
+      这个分类还没有文章，可以先看看其他记录。
+    </p>
+  </main>
+</Base>

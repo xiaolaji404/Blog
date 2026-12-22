@@ -1,0 +1,31 @@
+---
+import { site } from "@/config";
+import Icon from "./Icon.astro";
+---
+
+<footer class="site-footer">
+  <div class="container footer-main">
+    <div>
+      <a class="wordmark" href="/">
+        星陨<span class="brand-period">.</span>
+      </a>
+      <p>记录实践，分享理解。</p>
+    </div>
+    <nav aria-label="页脚导航">
+      <a href="/posts/">全部文章</a>
+      <a href="/books/">图书与教程</a>
+      <a href={site.github} target="_blank" rel="noopener noreferrer">
+        GitHub <Icon name="diagonal" size={13} />
+      </a>
+      <a href="/rss.xml">
+        RSS 订阅 <Icon name="rss" size={13} />
+      </a>
+    </nav>
+  </div>
+  <div class="container footer-bottom">
+    <span>
+      © {new Date().getFullYear()} {site.name}
+    </span>
+    <span>写作与阅读，都可以慢一点。</span>
+  </div>
+</footer>

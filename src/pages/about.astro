@@ -1,0 +1,49 @@
+---
+import Base from "@/layouts/BaseLayout.astro";
+import Icon from "@/components/Icon.astro";
+import { site } from "@/config";
+---
+
+<Base title="关于我">
+  <main id="main-content" class="container about-page">
+    <header class="page-heading">
+      <p class="eyebrow">关于这个小站</p>
+      <h1>
+        你好，我是星陨<span class="brand-period">.</span>
+      </h1>
+      <p>一名运维工程师，也是一名持续学习的技术读者。</p>
+    </header>
+    <div class="about-grid">
+      <div class="prose">
+        <h2>从实践中理解系统</h2>
+        <p>
+          我关注可观测性与云原生。这个博客用来记录工作和学习中遇到的问题、排查过程，以及逐渐形成的经验。
+        </p>
+        <h2>在阅读之后，再多想一步</h2>
+        <p>
+          这里也会分享图书、教程和业内资料的翻译与解读。译文会注明原作来源，额外说明标记为“译者注”；自己的评论和实践会单独说明。
+        </p>
+        <h2>关于这些记录</h2>
+        <p>
+          技术在变化，理解也会更新。如果你发现内容有误，或有不同的实践经验，欢迎在 GitHub 交流。
+        </p>
+        <p>
+          <a href={site.repository + "/issues"} target="_blank" rel="noopener noreferrer">
+            反馈问题或交流想法 ↗
+          </a>
+        </p>
+      </div>
+      <aside class="about-card">
+        <img src="/avatar.png" width="160" height="160" alt="星陨的 GitHub 头像" />
+        <h2>{site.name}</h2>
+        <p>{site.role}</p>
+        <a href={site.github} class="text-link" target="_blank" rel="noopener noreferrer">
+          GitHub <Icon name="diagonal" size={16} />
+        </a>
+        <a href="/rss.xml" class="text-link">
+          RSS 订阅 <Icon name="rss" size={16} />
+        </a>
+      </aside>
+    </div>
+  </main>
+</Base>

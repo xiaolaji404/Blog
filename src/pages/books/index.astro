@@ -1,0 +1,48 @@
+---
+import Base from "@/layouts/BaseLayout.astro";
+import Icon from "@/components/Icon.astro";
+import { getBooks, bookURL, getChapters } from "@/lib/content";
+const books = await getBooks();
+const entries = await Promise.all(
+  books.map(async (book) => ({ book, count: (await getChapters(book.id)).length })),
+);
+---
+
+<Base title="图书与教程">
+  <main id="main-content" class="container listing-page">
+    <header class="page-heading">
+      <p class="eyebrow">系统地读，慢慢地写</p>
+      <h1>
+        图书与教程<span class="brand-period">.</span>
+      </h1>
+      <p>分章节整理的技术资料、学习笔记与译读。</p>
+    </header>
+    {entries.length ? (
+      <div class="book-grid">
+        {entries.map(({ book, count }) => (
+          <a class="book-card" href={bookURL(book.id)}>
+            <Icon name="book" size={32} />
+            <span>
+              {book.data.status === "completed" ? "已完成" : "更新中"} · {count} 章
+            </span>
+            <h2>{book.data.title}</h2>
+            <p>{book.data.description}</p>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="empty-library">
+        <Icon name="book" size={44} />
+        <h2>长一点的记录，正在酝酿。</h2>
+        <p>
+          这里会收录图书译读和系列教程。
+          <br />
+          现在可以先看看已有的实践文章。
+        </p>
+        <a class="button secondary" href="/posts/">
+          阅读文章 →
+        </a>
+      </div>
+    )}
+  </main>
+</Base>

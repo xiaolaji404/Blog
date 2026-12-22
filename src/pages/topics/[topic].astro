@@ -1,0 +1,32 @@
+---
+import Base from "@/layouts/BaseLayout.astro";
+import PostCard from "@/components/PostCard.astro";
+import { topics } from "@/config";
+import { getPosts } from "@/lib/content";
+export function getStaticPaths() {
+  return topics.map((topic) => ({ params: { topic: topic.id }, props: { topic } }));
+}
+const { topic } = Astro.props;
+const posts = (await getPosts()).filter((post) => post.data.topic === topic.id);
+---
+
+<Base title={topic.name} description={topic.description}>
+  <main id="main-content" class="container listing-page">
+    <header class="page-heading">
+      <a class="back-link" href="/topics/">
+        ← 全部专题
+      </a>
+      <h1>
+        {topic.name}
+        <span class="brand-period">.</span>
+      </h1>
+      <p>{topic.description}</p>
+    </header>
+    <div class="article-list">
+      {posts.map((post) => (
+        <PostCard post={post} heading="h2" />
+      ))}
+    </div>
+    {!posts.length && <p class="empty-state">这个专题的文章正在整理中。</p>}
+  </main>
+</Base>

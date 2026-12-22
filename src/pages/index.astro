@@ -1,0 +1,146 @@
+---
+import Base from "@/layouts/BaseLayout.astro";
+import Icon from "@/components/Icon.astro";
+import PostCard from "@/components/PostCard.astro";
+import { site, topics } from "@/config";
+import { getPosts, getBooks, bookURL } from "@/lib/content";
+const posts = await getPosts();
+const books = await getBooks();
+const lead = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p.id !== lead?.id).slice(0, 3);
+---
+
+<Base>
+  <main id="main-content">
+    <section class="container hero" aria-labelledby="hero-title">
+      <div class="hero-copy entrance">
+        <p class="eyebrow">
+          <span class="blue-dash"></span>
+          {site.name} · {site.role}
+        </p>
+        <h1 id="hero-title">
+          运维实践，
+          <br />
+          阅读与思考<span class="brand-period">。</span>
+        </h1>
+        <p class="hero-description">{site.intro}</p>
+        <div class="hero-buttons">
+          <a href="/posts/" class="button primary">
+            阅读文章 <Icon name="arrow" size={18} />
+          </a>
+          <a href="/about/" class="button secondary">
+            关于我 <Icon name="arrow" size={18} />
+          </a>
+        </div>
+        <p class="hero-footnote">可观测性 · 云原生 · 技术译读</p>
+      </div>
+      <aside class="profile-panel entrance" aria-label="关于星陨">
+        <div class="profile-portrait">
+          <div class="profile-interests">
+            <span>可观测性</span>
+            <span>云原生</span>
+            <span>持续学习</span>
+          </div>
+          <img
+            src="/avatar.png"
+            width="220"
+            height="220"
+            alt="星陨的 GitHub 头像"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="profile-note">
+          <span class="eyebrow">在这里记录</span>
+          <p>
+            工作中遇到的问题，读过的技术资料，
+            <br class="desktop-break" />
+            以及逐渐形成的自己的理解。
+          </p>
+        </div>
+      </aside>
+    </section>
+    <section class="container section topics-section" aria-labelledby="start-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">沿着主题阅读</p>
+          <h2 id="start-title">从这里开始</h2>
+        </div>
+        <a href="/topics/" class="text-link subtle">
+          全部专题 <Icon name="arrow" size={16} />
+        </a>
+      </div>
+      <div class="topic-grid">
+        {topics.map((topic) => (
+          <a class="topic-card" href={`/topics/${topic.id}/`}>
+            <div class="topic-icon">
+              <Icon name={topic.icon} size={24} />
+            </div>
+            <span class="topic-count">
+              {posts.filter((p) => p.data.topic === topic.id).length} 篇文章
+            </span>
+            <h3>{topic.name}</h3>
+            <p>{topic.description}</p>
+            <Icon name="arrow" class="topic-arrow" size={18} />
+          </a>
+        ))}
+      </div>
+    </section>
+    {books.length > 0 && (
+      <section class="container section" aria-labelledby="books-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">系统地读，慢慢地写</p>
+            <h2 id="books-title">图书与教程</h2>
+          </div>
+          <a href="/books/" class="text-link">
+            全部内容 <Icon name="arrow" size={16} />
+          </a>
+        </div>
+        <div class="book-grid">
+          {books.slice(0, 3).map((book) => (
+            <a class="book-card" href={bookURL(book.id)}>
+              <Icon name="book" size={28} />
+              <span>{book.data.status === "completed" ? "已完成" : "更新中"}</span>
+              <h3>{book.data.title}</h3>
+              <p>{book.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+    <section class="container section recent-section" aria-labelledby="recent-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">持续积累</p>
+          <h2 id="recent-title">最近在写</h2>
+        </div>
+        <a href="/posts/" class="text-link subtle">
+          全部文章 <Icon name="arrow" size={16} />
+        </a>
+      </div>
+      {lead ? (
+        <div class="recent-grid">
+          <PostCard post={lead} featured />
+          <div class="recent-list">
+            {rest.map((post) => (
+              <PostCard post={post} />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <p class="empty-state">第一篇文章正在整理中。</p>
+      )}
+    </section>
+    <section class="container connect-section" aria-label="保持联系">
+      <div>
+        <p class="eyebrow">保持连接</p>
+        <h2>让新的记录，来到你的阅读器。</h2>
+        <p>通过 RSS 订阅更新，也欢迎在 GitHub 交流。</p>
+      </div>
+      <a href="/rss.xml" class="button secondary">
+        <Icon name="rss" size={18} /> RSS 订阅 <Icon name="arrow" size={16} />
+      </a>
+    </section>
+  </main>
+</Base>
