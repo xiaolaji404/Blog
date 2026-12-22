@@ -28,4 +28,47 @@ export function setupHover(signal: AbortSignal) {
       );
       signal.addEventListener("abort", () => cancelAnimationFrame(frame), { once: true });
     });
+
+  const panel = document.querySelector<HTMLElement>(".profile-panel");
+  if (!panel) return;
+  panel.classList.add("hero-3d");
+  let frame = 0;
+  let clientX = 0;
+  let clientY = 0;
+  const reset = () => {
+    panel.style.setProperty("--tilt-x", "0deg");
+    panel.style.setProperty("--tilt-y", "0deg");
+    panel.style.setProperty("--glow-x", "50%");
+    panel.style.setProperty("--glow-y", "50%");
+  };
+  const update = () => {
+    frame = 0;
+    const rect = panel.getBoundingClientRect();
+    const x = (clientX - rect.left) / rect.width - 0.5;
+    const y = (clientY - rect.top) / rect.height - 0.5;
+    panel.style.setProperty("--tilt-x", `${(x * 7).toFixed(2)}deg`);
+    panel.style.setProperty("--tilt-y", `${(-y * 7).toFixed(2)}deg`);
+    panel.style.setProperty("--glow-x", `${((x + 0.5) * 100).toFixed(1)}%`);
+    panel.style.setProperty("--glow-y", `${((y + 0.5) * 100).toFixed(1)}%`);
+  };
+  panel.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType === "touch") return;
+      clientX = event.clientX;
+      clientY = event.clientY;
+      if (!frame) frame = requestAnimationFrame(update);
+    },
+    { signal },
+  );
+  panel.addEventListener("pointerleave", reset, { signal });
+  panel.addEventListener("pointercancel", reset, { signal });
+  signal.addEventListener(
+    "abort",
+    () => {
+      cancelAnimationFrame(frame);
+      reset();
+    },
+    { once: true },
+  );
 }
