@@ -6,13 +6,23 @@ import { parse } from "yaml";
 export async function inspectContent(root = "src/content") {
   const errors = [];
   const entries = {};
+  const roots = {
+    posts: path.join(root, "posts"),
+    books: path.join(root, "books"),
+    chapters: path.join(root, "books"),
+  };
   for (const collection of ["posts", "books", "chapters"]) {
     entries[collection] = [];
     async function walk(directory) {
       for (const item of await readdir(directory, { withFileTypes: true })) {
         const file = path.join(directory, item.name);
         if (item.isDirectory()) await walk(file);
-        else if (/^[^_].*\.md$/.test(item.name)) {
+        else if (
+          /^[^_].*\.md$/.test(item.name) &&
+          (collection === "posts" ||
+            (collection === "books" && item.name === "book.md") ||
+            (collection === "chapters" && file.split(path.sep).includes("chapters")))
+        ) {
           try {
             const text = await readFile(file, "utf8");
             const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -26,7 +36,7 @@ export async function inspectContent(root = "src/content") {
         }
       }
     }
-    await walk(path.join(root, collection));
+    await walk(roots[collection]);
   }
   for (const collection of Object.keys(entries)) {
     const seen = new Set();

@@ -37,7 +37,11 @@ const posts = defineCollection({
       }),
 });
 const books = defineCollection({
-  loader: glob({ base: "./src/content/books", pattern: "**/[^_]*.md" }),
+  loader: glob({
+    base: "./src/content/books",
+    pattern: "**/book.md",
+    generateId: ({ data }) => String(data.slug),
+  }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -50,8 +54,8 @@ const books = defineCollection({
 });
 const chapters = defineCollection({
   loader: glob({
-    base: "./src/content/chapters",
-    pattern: "**/[^_]*.md",
+    base: "./src/content/books",
+    pattern: "**/chapters/**/index.md",
     generateId: ({ data }) => String(data.book) + "/" + String(data.slug),
   }),
   schema: z.object({

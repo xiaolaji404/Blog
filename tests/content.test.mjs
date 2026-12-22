@@ -7,7 +7,7 @@ import { inspectContent } from "../scripts/check-content.mjs";
 async function fixture(t, files) {
   const root = await mkdtemp(path.join(tmpdir(), "xingyun-blog-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const name of ["posts", "books", "chapters"]) await mkdir(path.join(root, name));
+  for (const name of ["posts", "books"]) await mkdir(path.join(root, name));
   for (const [name, data] of Object.entries(files)) {
     const target = path.join(root, name);
     await mkdir(path.dirname(target), { recursive: true });
@@ -33,15 +33,14 @@ test("译文发布需要来源，草稿允许保留编辑占位信息", async (t
 });
 test("两本书可以各有 intro 章节，同一本书的章节顺序不可重复", async (t) => {
   const root = await fixture(t, {
-    "books/a.md": "slug: a",
-    "books/b.md": "slug: b",
-    "chapters/a.md": "book: a\nslug: intro\norder: 1",
-    "chapters/b.md": "book: b\nslug: intro\norder: 1",
+    "books/a/book.md": "slug: a",
+    "books/b/book.md": "slug: b",
+    "books/a/chapters/intro/index.md": "book: a\nslug: intro\norder: 1",
+    "books/b/chapters/intro/index.md": "book: b\nslug: intro\norder: 1",
   });
   assert.deepEqual(await inspectContent(root), []);
-  await writeFile(
-    path.join(root, "chapters/duplicate.md"),
-    "---\nbook: a\nslug: next\norder: 1\n---\n",
-  );
+  const duplicate = path.join(root, "books/a/chapters/next/index.md");
+  await mkdir(path.dirname(duplicate), { recursive: true });
+  await writeFile(duplicate, "---\nbook: a\nslug: next\norder: 1\n---\n");
   assert.match((await inspectContent(root)).join("\n"), /章节顺序/);
 });

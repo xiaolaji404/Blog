@@ -72,7 +72,7 @@ source:
 
 图书与博客完全独立：一本书使用一个介绍 Markdown，加若干章节 Markdown。每个章节也有自己的目录，章节 Markdown 和该章节的图片、附件保持同级。
 
-`src/content/books/my-book.md`：
+`src/content/books/my-book/book.md`：
 
 ```yaml
 ---
@@ -86,7 +86,7 @@ draft: false
 在这里写本书的介绍。
 ```
 
-`src/content/chapters/my-book/intro/index.md`：
+`src/content/books/my-book/chapters/intro/index.md`：
 
 ```yaml
 ---
@@ -105,7 +105,7 @@ draft: false
 正文。
 ```
 
-书籍地址为 `/books/my-book/`，章节地址为 `/books/my-book/intro/`，分组页地址为 `/books/my-book/category/basics/`。左侧分组标题本身可以点击进入分组页，分组页会列出该部分的所有文档。不同书籍可以使用相同章节 slug；同一本书中的章节 slug 和 order 必须唯一。`section` 是左侧分组名称，`sectionSlug` 决定分组页固定地址，`sectionOrder` 控制分组顺序；章节仍按 `order` 排列。章节图片使用相对路径，例如 `![架构图](./architecture.png)`。不填写 `section` 时会归入“章节”分组。
+一本书的所有内容都放在同一个目录下：`src/content/books/my-book/book.md`、`src/content/books/my-book/chapters/intro/index.md` 以及章节资源。书籍地址为 `/books/my-book/`，章节地址为 `/books/my-book/intro/`，分组页地址为 `/books/my-book/category/basics/`。左侧分组标题本身可以点击进入分组页，分组页会列出该部分的所有文档。不同书籍可以使用相同章节 slug；同一本书中的章节 slug 和 order 必须唯一。`section` 是左侧分组名称，`sectionSlug` 决定分组页固定地址，`sectionOrder` 控制分组顺序；章节仍按 `order` 排列。章节图片使用相对路径，例如 `![架构图](./architecture.png)`。不填写 `section` 时会归入“章节”分组。
 
 `status` 为 `updating`（更新中）或 `completed`（已完成）。图书介绍也支持 `source` 原作信息。
 
