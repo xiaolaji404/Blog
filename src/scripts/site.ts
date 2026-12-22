@@ -1,5 +1,6 @@
 import { setupToc } from "./toc";
 import { setupHover } from "./hover";
+import { setupCodeBlocks } from "./code-blocks";
 
 type Theme = "light" | "dark";
 const media = matchMedia("(prefers-color-scheme: dark)");
@@ -86,27 +87,7 @@ function setup() {
     },
     options,
   );
-  document.querySelectorAll<HTMLElement>(".prose pre").forEach((pre) => {
-    if (pre.querySelector(".code-copy")) return;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "code-copy";
-    button.textContent = "复制";
-    button.addEventListener(
-      "click",
-      async () => {
-        try {
-          await navigator.clipboard.writeText(pre.querySelector("code")?.textContent ?? "");
-          button.textContent = "已复制";
-          setTimeout(() => (button.textContent = "复制"), 1500);
-        } catch {
-          button.textContent = "复制失败";
-        }
-      },
-      options,
-    );
-    pre.append(button);
-  });
+  setupCodeBlocks(pageController.signal);
   setupToc(pageController.signal);
   setupHover(pageController.signal);
   const dialog = document.querySelector<HTMLDialogElement>("#image-preview");

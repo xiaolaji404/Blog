@@ -394,7 +394,7 @@ npx husky add .husky/commit-msg 'npx --no -- commitlint --edit ${1}'
 
 `.commitlintrc.json`：
 
-```json
+```json title=".commitlintrc.json"
 {
   "extends": ["@commitlint/config-conventional"],
   "rules": {
@@ -415,7 +415,7 @@ npm install --save-dev semantic-release
 
 配置 `.releaserc.json`：
 
-```json
+```json title=".releaserc.json"
 {
   "branches": ["main"],
   "plugins": [

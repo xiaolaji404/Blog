@@ -30,7 +30,7 @@ apt install python3.11
 
 # 标准构建做法（我最终使用的 Dockerfile)
 
-```dockerfile
+```dockerfile title="Dockerfile" line-numbers
 FROM ubuntu:22.04
 
 # 1. 添加 deadsnakes 官方源 + 导入 GPG key + 安装 python3.11 + 安装 pip + 清理

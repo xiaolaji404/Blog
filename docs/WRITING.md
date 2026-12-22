@@ -24,6 +24,33 @@ draft: false
 - `featured: true` 可指定首页重点文章，未指定时使用最近文章。
 - `ogImage` 可选，覆盖默认分享封面。
 
+## 代码块
+
+在三个反引号后标注语言，就会使用对应的语法高亮，颜色随站点亮暗模式切换。无需手动引入脚本。
+
+| 内容                   | 语言标记                                                   |
+| ---------------------- | ---------------------------------------------------------- |
+| Shell 命令、PowerShell | `bash`、`sh`、`powershell`                                 |
+| 容器与运维配置         | `dockerfile`、`yaml`、`nginx`、`toml`、`ini`               |
+| 程序                   | `python`、`go`、`rust`、`java`、`javascript`、`typescript` |
+| 网页与数据             | `html`、`css`、`json`、`sql`、`markdown`、`diff`           |
+| 日志、命令输出         | `text`（保持纯文本）                                       |
+
+例如，下面会显示文件名、行号，并突出第 2–3 行：
+
+````md
+```yaml title="deployment.yaml" line-numbers {2-3}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+```
+````
+
+`title`、`line-numbers` 和 `{2-3}` 都可省略；也支持 `{1,3-5}`。`py`、`python3`、`js`、`ts`、`yml`、`golang` 等常见别名也可使用。未标注或不认识的语言会按纯文本显示，日志不会被猜成程序语言。
+
+长行默认横向滚动，代码框右上角可单独开启自动换行；“复制”只复制代码正文，文件名、行号和按钮文字不会混入内容。
+
 ## 翻译与解读
 
 增加来源信息：
