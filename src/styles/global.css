@@ -1240,6 +1240,9 @@ kbd {
   max-width: 840px;
   padding-block: 50px 80px;
 }
+.book-overview.book-reading {
+  max-width: none;
+}
 .chapter-index {
   margin-top: 40px;
   padding-top: 30px;
