@@ -5,6 +5,7 @@ book: observability-from-metrics-to-alerts
 slug: incident-drill
 order: 4
 section: "第二部分 · 实践与治理"
+sectionSlug: operations-and-practice
 sectionOrder: 2
 draft: false
 ---

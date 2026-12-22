@@ -5,6 +5,7 @@ book: observability-from-metrics-to-alerts
 slug: metrics-and-sli
 order: 2
 section: "第一部分 · 认知与起步"
+sectionSlug: getting-started
 sectionOrder: 1
 draft: false
 ---

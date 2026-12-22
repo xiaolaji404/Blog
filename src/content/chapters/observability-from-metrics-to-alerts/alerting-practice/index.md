@@ -5,6 +5,7 @@ book: observability-from-metrics-to-alerts
 slug: alerting-practice
 order: 3
 section: "第二部分 · 实践与治理"
+sectionSlug: operations-and-practice
 sectionOrder: 2
 draft: false
 ---

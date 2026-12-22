@@ -2,6 +2,7 @@ import { getCollection } from "astro:content";
 export const postURL = (id: string) => `/posts/${id}/`;
 export const bookURL = (id: string) => `/books/${id}/`;
 export const chapterURL = (book: string, id: string) => `/books/${book}/${id.split("/").at(-1)}/`;
+export const sectionURL = (book: string, section: string) => `/books/${book}/category/${section}/`;
 export const formatDate = (date: Date) =>
   new Intl.DateTimeFormat("zh-CN", {
     year: "numeric",

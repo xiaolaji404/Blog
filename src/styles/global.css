@@ -1305,13 +1305,19 @@ kbd {
   gap: 5px;
   margin-top: 16px;
 }
-.book-navigation .chapter-section h2 {
+.book-navigation .chapter-section-title {
   color: var(--text);
+  display: block;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.5;
   margin: 0 12px 2px;
+  padding: 0;
+}
+.book-navigation .chapter-section-title:hover,
+.book-navigation .chapter-section-title[aria-current] {
+  color: var(--blue);
 }
 .book-navigation .chapter-section-links {
   display: grid;

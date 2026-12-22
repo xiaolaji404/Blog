@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { bookURL, chapterURL } from "@/lib/content";
+import { bookURL, chapterURL, sectionURL } from "@/lib/content";
 type Props = {
   book: CollectionEntry<"books">;
   chapters: CollectionEntry<"chapters">[];
@@ -9,12 +9,13 @@ type Props = {
 const { book, chapters, current } = Astro.props;
 const sections = new Map<
   string,
-  { title: string; order: number; chapters: CollectionEntry<"chapters">[] }
+  { title: string; slug: string; order: number; chapters: CollectionEntry<"chapters">[] }
 >();
 for (const chapter of chapters) {
   const key = `${chapter.data.sectionOrder}:${chapter.data.section}`;
   const group = sections.get(key) ?? {
     title: chapter.data.section,
+    slug: chapter.data.sectionSlug,
     order: chapter.data.sectionOrder,
     chapters: [],
   };
@@ -33,7 +34,13 @@ const orderedSections = [...sections.values()].sort((a, b) => a.order - b.order)
       </a>
       {orderedSections.map((section) => (
         <div class="chapter-section">
-          <h2>{section.title}</h2>
+          <a
+            class="chapter-section-title"
+            href={sectionURL(book.id, section.slug)}
+            aria-current={current === `section:${section.slug}` ? "page" : undefined}
+          >
+            {section.title}
+          </a>
           <div class="chapter-section-links">
             {section.chapters.map((chapter) => (
               <a

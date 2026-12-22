@@ -5,6 +5,7 @@ book: observability-from-metrics-to-alerts
 slug: first-questions
 order: 1
 section: "第一部分 · 认知与起步"
+sectionSlug: getting-started
 sectionOrder: 1
 ---
 
