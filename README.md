@@ -2,7 +2,9 @@
 
 从 **Astro 官方 Minimal 空白模板**创建的中文个人博客。使用 Astro、TypeScript 和原生 CSS，日常内容用 Markdown 管理。
 
-本仓库使用自定义的 `MITNC-1.0`（MIT + NO CLAUDE）许可证，完整条款见 [LICENSE](LICENSE)。它是 source-available 许可证，不是 OSI 认可的标准开源许可证；仅适用于我拥有版权或有权再许可的内容。
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
+本仓库使用官方 `MITNC-1.0`（MIT + NO CLAUDE）许可证，完整条款见 [LICENSE](LICENSE)。它是 source-available 许可证，不是 OSI 认可的标准开源许可证；仅适用于我拥有版权或有权再许可的内容。许可证说明以 [the-shop/mitnc](https://github.com/the-shop/mitnc) 为准。
 
 支持亮暗主题、博客文章、独立的图书章节、中文搜索、RSS、代码复制和图片放大。博客与图书教程是两套独立的 Markdown 内容系统；首页结构与阅读层次参考 [Jimmy Song](https://jimmysong.io/zh/)，页面与样式独立实现。
 
