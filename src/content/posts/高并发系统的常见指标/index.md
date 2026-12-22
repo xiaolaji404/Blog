@@ -1,6 +1,5 @@
 ---
 slug: 高并发系统的常见指标
-topic: performance
 author: "星陨"
 pubDatetime: 2025-08-14T00:00:00+08:00
 timezone: Asia/Shanghai
@@ -28,7 +27,7 @@ description: "简述了在高并发系统中，用于衡量高并发系统性能
 
 最终可以计算出响应时间为：**N1 + N2 + N3 + N4 + N5 + N6 + A1 + A2 + A3 + A4 + A5**
 
-![响应时间示意图](../../assets/post/response-time.png)
+![响应时间示意图](./response-time.png)
 
 ### 吞吐量 (Throughput)
 

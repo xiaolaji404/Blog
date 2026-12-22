@@ -6,7 +6,6 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     slug: { type: "string" },
-    topic: { type: "string", default: "engineering" },
     type: { type: "string", default: "original" },
   },
 });
@@ -16,12 +15,9 @@ if (
   !title ||
   !slug ||
   !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
-  !["linux", "engineering", "performance"].includes(values.topic) ||
   !["original", "translation", "interpretation"].includes(values.type)
 ) {
-  process.stderr.write(
-    '用法：npm run new -- "文章标题" --slug my-post --topic engineering --type original\n',
-  );
+  process.stderr.write('用法：npm run new -- "博客标题" --slug my-post --type original\n');
   process.exit(1);
 }
 async function checkSlugs(dir) {
@@ -40,7 +36,6 @@ let text = template
   .replace("__TITLE__", JSON.stringify(title))
   .replace("__SLUG__", slug)
   .replace("__DATE__", new Date().toISOString())
-  .replace("__TOPIC__", values.topic)
   .replace("__TYPE__", values.type);
 if (values.type !== "original")
   text = text.replace(

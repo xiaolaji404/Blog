@@ -8,24 +8,4 @@ export const site = {
   repository: "https://github.com/xiaolaji404/Blog",
   timezone: "Asia/Shanghai",
 };
-export const topics = [
-  {
-    id: "linux",
-    name: "Linux 与环境",
-    description: "系统、工具与运行环境的实践记录。",
-    icon: "terminal",
-  },
-  {
-    id: "engineering",
-    name: "工程实践",
-    description: "开发协作、工作流程与经验整理。",
-    icon: "layers",
-  },
-  {
-    id: "performance",
-    name: "性能与可观测性",
-    description: "从指标、日志与链路中理解系统。",
-    icon: "activity",
-  },
-] as const;
 export const typeLabels = { original: "原创", translation: "译文", interpretation: "解读" };

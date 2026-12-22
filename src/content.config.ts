@@ -10,7 +10,11 @@ const source = z.object({
   permission: z.string().optional(),
 });
 const posts = defineCollection({
-  loader: glob({ base: "./src/content/posts", pattern: "**/[^_]*.md" }),
+  loader: glob({
+    base: "./src/content/posts",
+    pattern: "**/[^_]*.md",
+    generateId: ({ data }) => String(data.slug),
+  }),
   schema: ({ image }) =>
     z
       .object({
@@ -23,7 +27,6 @@ const posts = defineCollection({
         draft: z.boolean().default(false),
         featured: z.boolean().default(false),
         type: z.enum(["original", "translation", "interpretation"]).default("original"),
-        topic: z.enum(["linux", "engineering", "performance"]),
         tags: z.array(z.string()).default([]),
         source: source.optional(),
         ogImage: image().or(z.string()).optional(),

@@ -1,6 +1,6 @@
 # Markdown 写作指南
 
-## 一篇文章
+## 一篇博客
 
 ```yaml
 ---
@@ -8,17 +8,15 @@ title: "一次问题排查"
 slug: incident-notes
 description: "问题表现、排查过程与最终处理方式。"
 pubDatetime: 2026-12-22T10:00:00+08:00
-topic: engineering
 type: original
 tags: ["Linux", "排障"]
 draft: false
 ---
 ```
 
-正文建议从二级标题（`##`）开始；已有的一级标题会在构建时自动降一级，页面标题由文章信息生成。正文使用普通 Markdown。图片可以放在文章旁边，用 `![说明](./image.png)` 引用。
+正文建议从二级标题（`##`）开始；已有的一级标题会在构建时自动降一级，页面标题由文章信息生成。正文使用普通 Markdown。每篇博客都放在自己的目录中，Markdown 和图片、附件保持同级，例如 `src/content/posts/my-post/index.md` 与 `src/content/posts/my-post/image.png`，图片用 `![说明](./image.png)` 引用。
 
-- `slug` 决定固定地址 `/posts/incident-notes/`，发布后保持不变，文件位置与标题可以调整。
-- `topic` 可选 `linux`、`engineering`、`performance`。专题名称与介绍在 `src/config.ts` 中修改。
+- `slug` 决定固定地址 `/posts/incident-notes/`，发布后保持不变。
 - `type` 可选 `original`（原创）、`translation`（译文）、`interpretation`（解读）。
 - `modDatetime` 可选，记录内容更新时间；时间建议写明 `+08:00`。
 - `featured: true` 可指定首页重点文章，未指定时使用最近文章。
@@ -72,7 +70,7 @@ source:
 
 ## 图书与教程
 
-一本书使用一个介绍 Markdown，加若干章节 Markdown。
+图书与博客完全独立：一本书使用一个介绍 Markdown，加若干章节 Markdown。每个章节也有自己的目录，章节 Markdown 和该章节的图片、附件保持同级。
 
 `src/content/books/my-book.md`：
 
@@ -88,7 +86,7 @@ draft: false
 在这里写本书的介绍。
 ```
 
-`src/content/chapters/my-book/intro.md`：
+`src/content/chapters/my-book/intro/index.md`：
 
 ```yaml
 ---
@@ -104,7 +102,7 @@ draft: false
 正文。
 ```
 
-书籍地址为 `/books/my-book/`，章节地址为 `/books/my-book/intro/`。不同书籍可以使用相同章节 slug；同一本书中的章节 slug 和 order 必须唯一。新增第一本书后，首页会自动出现图书区块。
+书籍地址为 `/books/my-book/`，章节地址为 `/books/my-book/intro/`。不同书籍可以使用相同章节 slug；同一本书中的章节 slug 和 order 必须唯一。章节图片使用相对路径，例如 `![架构图](./architecture.png)`。
 
 `status` 为 `updating`（更新中）或 `completed`（已完成）。图书介绍也支持 `source` 原作信息。
 

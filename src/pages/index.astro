@@ -2,7 +2,7 @@
 import Base from "@/layouts/BaseLayout.astro";
 import Icon from "@/components/Icon.astro";
 import PostCard from "@/components/PostCard.astro";
-import { site, topics } from "@/config";
+import { site } from "@/config";
 import { getPosts, getBooks, bookURL } from "@/lib/content";
 const posts = await getPosts();
 const books = await getBooks();
@@ -26,7 +26,7 @@ const rest = posts.filter((p) => p.id !== lead?.id).slice(0, 3);
         <p class="hero-description">{site.intro}</p>
         <div class="hero-buttons">
           <a href="/posts/" class="button primary">
-            阅读文章 <Icon name="arrow" size={18} />
+            阅读博客 <Icon name="arrow" size={18} />
           </a>
           <a href="/about/" class="button secondary">
             关于我 <Icon name="arrow" size={18} />
@@ -60,32 +60,6 @@ const rest = posts.filter((p) => p.id !== lead?.id).slice(0, 3);
         </div>
       </aside>
     </section>
-    <section class="container section topics-section" aria-labelledby="start-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">沿着主题阅读</p>
-          <h2 id="start-title">从这里开始</h2>
-        </div>
-        <a href="/topics/" class="text-link subtle">
-          全部专题 <Icon name="arrow" size={16} />
-        </a>
-      </div>
-      <div class="topic-grid">
-        {topics.map((topic) => (
-          <a class="topic-card" href={`/topics/${topic.id}/`}>
-            <div class="topic-icon">
-              <Icon name={topic.icon} size={24} />
-            </div>
-            <span class="topic-count">
-              {posts.filter((p) => p.data.topic === topic.id).length} 篇文章
-            </span>
-            <h3>{topic.name}</h3>
-            <p>{topic.description}</p>
-            <Icon name="arrow" class="topic-arrow" size={18} />
-          </a>
-        ))}
-      </div>
-    </section>
     {books.length > 0 && (
       <section class="container section" aria-labelledby="books-title">
         <div class="section-heading">
@@ -116,7 +90,7 @@ const rest = posts.filter((p) => p.id !== lead?.id).slice(0, 3);
           <h2 id="recent-title">最近在写</h2>
         </div>
         <a href="/posts/" class="text-link subtle">
-          全部文章 <Icon name="arrow" size={16} />
+          全部博客 <Icon name="arrow" size={16} />
         </a>
       </div>
       {lead ? (
@@ -129,7 +103,7 @@ const rest = posts.filter((p) => p.id !== lead?.id).slice(0, 3);
           </div>
         </div>
       ) : (
-        <p class="empty-state">第一篇文章正在整理中。</p>
+        <p class="empty-state">第一篇博客正在整理中。</p>
       )}
     </section>
     <section class="container connect-section" aria-label="保持联系">

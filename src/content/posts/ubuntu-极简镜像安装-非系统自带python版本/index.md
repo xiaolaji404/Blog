@@ -1,6 +1,5 @@
 ---
 slug: ubuntu-极简镜像安装-非系统自带python版本
-topic: linux
 author: "星陨"
 pubDatetime: 2026-07-28T17:40:00+08:00
 timezone: Asia/Shanghai
@@ -92,7 +91,7 @@ software-properties-common → python3 → python3.10
 ```
 
 在官方 Ubuntu 22.04 镜像上执行 `apt install software-properties-common`，你会看到 Python 3.10 被一并装进来。对桌面系统无所谓，但对一个需要用于生产环境的基础镜像来说，纯纯挖坑，很容易后期pip安装环境的时候造成影响。
-![apt 安装 software-properties-common](../../assets/post/安装apt仓库工具.png)
+![apt 安装 software-properties-common](./安装apt仓库工具.png)
 
 所以，需要想办法绕开该工具，手动添加源。PPA 本质上就是一个 apt 源 + 一个 GPG key，直接可以分成两个命令完成。
 
@@ -147,7 +146,7 @@ Note, selecting 'python3-distutils' instead of 'python3.11-distutils'
 ```
 
 **deadsnakes 源里根本没有 `python3.11-distutils` 这个包**（distutils 在 3.11 已废弃、3.12 彻底移除，deadsnakes 不再单独打包）。apt 找不到这个名字后，"贴心"地回退到官方 jammy 源的 `python3-distutils`，而它依赖 `python3` → `python3.10`。
-![apt 安装 python3.11-distutils](../../assets/post/安装python3.11-distutils.png)
+![apt 安装 python3.11-distutils](./安装python3.11-distutils.png)
 
 **对策**：不装 `-distutils`。现代 pip 早已不依赖 distutils，正常 `pip install` 用不到它。
 
@@ -166,7 +165,7 @@ python3.11-venv → python3-pip-whl → python3 → python3.10
 ```
 
 deadsnakes 的 venv 包需要官方源的 `python3-pip-whl` / `python3-setuptools-whl`（ensurepip 离线装 pip 用的 wheel 包），而这两个 whl 包又依赖系统 `python3`，于是绕了一圈 3.10 还是进来了。
-![apt 安装 python3.11-venv](../../assets/post/安装Python-venv.png)
+![apt 安装 python3.11-venv](./安装Python-venv.png)
 
 **对策**：放弃 venv 包。如果一定要用 `ensurepip` 装 pip，可以"用完即弃"——装完执行 `python3.11 -m ensurepip --upgrade` 后立刻 `apt-get purge -y --auto-remove` 掉 venv 和全部 3.10 相关包。但更干净的办法是直接用 `get-pip.py`。
 

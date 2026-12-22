@@ -10,11 +10,11 @@ import "@pagefind/default-ui/css/ui.css";
       <h1>
         搜索<span class="brand-period">.</span>
       </h1>
-      <p>搜索文章、教程与章节中的内容。</p>
+      <p>搜索博客、教程与章节中的内容。</p>
     </header>
     <div id="search"></div>
     <noscript>
-      搜索需要启用 JavaScript。你也可以浏览<a href="/posts/">全部文章</a>。
+      搜索需要启用 JavaScript。你也可以浏览<a href="/posts/">全部博客</a>。
     </noscript>
   </main>
 </Base>
@@ -31,7 +31,7 @@ import "@pagefind/default-ui/css/ui.css";
           showImages: false,
           showSubResults: true,
           translations: {
-            placeholder: "搜索文章与章节",
+            placeholder: "搜索博客与章节",
             clear_search: "清除",
             search_label: "搜索本站",
             load_more: "加载更多",
@@ -55,7 +55,7 @@ import "@pagefind/default-ui/css/ui.css";
       })
       .catch(() => {
         element.innerHTML =
-          '<p class="empty-state">搜索索引尚未生成，请先构建网站。也可以<a href="/posts/">浏览全部文章</a>。</p>';
+          '<p class="empty-state">搜索索引尚未生成，请先构建网站。也可以<a href="/posts/">浏览全部博客</a>。</p>';
       });
   }
   document.addEventListener("astro:page-load", setupSearch);

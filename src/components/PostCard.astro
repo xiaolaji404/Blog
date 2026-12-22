@@ -1,18 +1,17 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { typeLabels, topics } from "@/config";
+import { typeLabels } from "@/config";
 import { formatDate, postURL } from "@/lib/content";
 import Icon from "./Icon.astro";
 type Props = { post: CollectionEntry<"posts">; featured?: boolean; heading?: "h2" | "h3" };
 const { post, featured = false, heading: Heading = "h3" } = Astro.props;
-const topic = topics.find((t) => t.id === post.data.topic);
 ---
 
 <article class:list={["post-card", { featured }]}>
   <div class="post-meta">
     <time datetime={post.data.pubDatetime.toISOString()}>{formatDate(post.data.pubDatetime)}</time>
     <span class="meta-dot">·</span>
-    <span>{topic?.name}</span>
+    <span>博客</span>
     <span class="type-label">{typeLabels[post.data.type]}</span>
     {post.data.draft && <span>草稿</span>}
   </div>

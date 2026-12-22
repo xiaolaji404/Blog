@@ -1,6 +1,5 @@
 ---
 slug: 约定式提交让-git-历史会说话
-topic: engineering
 author: "星陨"
 pubDatetime: 2026-07-11T15:39:00+08:00
 timezone: Asia/Shanghai
