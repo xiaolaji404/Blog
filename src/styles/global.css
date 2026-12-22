@@ -1315,10 +1315,6 @@ kbd {
   margin: 0 12px 2px;
   padding: 0;
 }
-.book-navigation .chapter-section-title:hover,
-.book-navigation .chapter-section-title[aria-current] {
-  color: var(--blue);
-}
 .book-navigation .chapter-section-links {
   display: grid;
   gap: 4px;
