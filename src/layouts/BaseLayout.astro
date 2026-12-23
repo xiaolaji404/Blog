@@ -5,12 +5,19 @@ import Footer from "@/components/Footer.astro";
 import Icon from "@/components/Icon.astro";
 import { site } from "@/config";
 import "@/styles/global.css";
-type Props = { title?: string; description?: string; image?: string; article?: boolean };
+type Props = {
+  title?: string;
+  description?: string;
+  image?: string;
+  article?: boolean;
+  immersive?: boolean;
+};
 const {
   title,
   description = site.description,
   image = "/share.png",
   article = false,
+  immersive = false,
 } = Astro.props;
 const pageTitle = title ? `${title} · ${site.title}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -54,7 +61,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <ClientRouter />
     <slot name="head" />
   </head>
-  <body>
+  <body class:list={{ immersive }}>
     <Header />
     <slot />
     <Footer />

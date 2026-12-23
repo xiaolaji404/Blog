@@ -48,13 +48,17 @@ stageOrder: 2
 order: 1
 topic: 云原生
 status: in-progress
+focus: Pod 调度与排障
+note: 正在对比资源不足和亲和性约束两类调度失败。
 start: "2026-04-01"
 next: 部署第一个实验集群
 draft: false
 ---
 ```
 
-每个文件对应一个节点。`topic` 相同的分支会一起高亮，省略时使用 `stage`。子分支用 `parent` 引用父节点的文件标识，例如 `parent: observability`。`start` 和 `end` 使用带引号的日期，正文记录备注。节点可独立更新，`draft: true` 可隐藏尚未发布的记录。公开节点的父节点也应公开。
+每个文件对应一条分支。用 `focus` 写最近研究的具体问题，关注中和探索中的分支会在末端显示这句话，省略时显示标题。悬停在线束上、用键盘聚焦节点或点按节点都能查看状态、日期、简记（`note`）和下一步（`next`）。点击空白处或按 Esc 可关闭详情。
+
+`topic` 用于组织主题，子分支用 `parent` 引用父节点的文件标识，例如 `parent: observability`。`start` 和 `end` 使用带引号的日期。节点可独立更新，`draft: true` 可隐藏尚未发布的记录。公开节点的父节点也应公开。
 
 `watching` 为关注中，`in-progress` 为探索中，`paused` 为暂停。完成实践时填入 `end` 并设为 `settling`，笔记整理完后改为 `completed`，重新构建即可在主干上生成归档节点。`frozen` 会保留停止探索的位置，`planned` 用于尚未启动的规划。
 

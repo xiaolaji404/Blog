@@ -4,6 +4,8 @@ stage: 云原生实践
 stageOrder: 2
 order: 1
 status: in-progress
+focus: 告警降噪与关联分析
+note: 在实验环境中对照服务指标与链路，验证哪些告警可以合并。
 topic: 可观测性
 start: "2026-04-01"
 next: 完成一次告警演练

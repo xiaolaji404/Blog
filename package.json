@@ -23,11 +23,13 @@
     "@astrojs/markdown-satteri": "^0.5.1",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
-    "astro": "^7.5.2"
+    "astro": "^7.5.2",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@pagefind/default-ui": "^1.6.0",
+    "@types/three": "^0.188.0",
     "pagefind": "^1.6.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",

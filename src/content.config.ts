@@ -82,6 +82,8 @@ const learning = defineCollection({
       .enum(["planned", "watching", "in-progress", "paused", "settling", "completed", "frozen"])
       .default("planned"),
     topic: z.string().optional(),
+    focus: z.string().trim().min(1).optional(),
+    note: z.string().trim().min(1).optional(),
     parent: z.string().optional(),
     start: z
       .string()

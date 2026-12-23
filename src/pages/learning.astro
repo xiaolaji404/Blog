@@ -1,619 +1,407 @@
 ---
 import Base from "@/layouts/BaseLayout.astro";
-import { getCollection, render } from "astro:content";
-const labels = {
+import { getCollection } from "astro:content";
+
+const statusLabels = {
   planned: "计划中",
   watching: "关注中",
   "in-progress": "探索中",
   paused: "暂停",
   settling: "完成待收拢",
-  completed: "已收拢",
+  completed: "已学完 · 已归档",
   frozen: "不再关注",
 };
-const entries = (await getCollection("learning", ({ data }) => !data.draft)).sort(
+const items = (await getCollection("learning", ({ data }) => !data.draft)).sort(
   (a, b) =>
     a.data.stageOrder - b.data.stageOrder ||
     a.data.order - b.data.order ||
     a.id.localeCompare(b.id),
 );
-const items = await Promise.all(
-  entries.map(async (entry, index) => ({ ...entry, index, ...(await render(entry)) })),
-);
-const lookup = new Map(items.map((item) => [item.id, item]));
+const lookup = new Map(items.map((item, index) => [item.id, index]));
+const depthCache = new Map<string, number>();
+const getDepth = (id: string): number => {
+  if (depthCache.has(id)) return depthCache.get(id)!;
+  const parent = items[lookup.get(id)!].data.parent;
+  const depth = parent ? getDepth(parent) + 1 : 0;
+  depthCache.set(id, depth);
+  return depth;
+};
+const roots = new Map<string, string>();
 for (const item of items) {
-  const seen = new Set([item.id]);
+  const visited = new Set([item.id]);
+  let root = item;
   let parent = item.data.parent;
   while (parent) {
-    if (seen.has(parent) || !lookup.has(parent))
+    const parentIndex = lookup.get(parent);
+    if (parentIndex === undefined || visited.has(parent)) {
       throw new Error("学习节点引用不存在或形成循环：" + item.id);
-    seen.add(parent);
-    parent = lookup.get(parent)!.data.parent;
+    }
+    visited.add(parent);
+    root = items[parentIndex];
+    parent = root.data.parent;
   }
+  roots.set(item.id, root.data.topic || root.id);
 }
+items.sort((a, b) => getDepth(a.id) - getDepth(b.id) || a.id.localeCompare(b.id));
 const dates = items
-  .flatMap(({ data }) => [data.start, data.end].filter((d): d is string => !!d))
+  .flatMap(({ data }) => [data.start, data.end].filter((date): date is string => Boolean(date)))
   .sort();
 const first = Date.parse(dates[0] || "2026-01-01");
 const last = Math.max(first + 86400000 * 30, Date.parse(dates.at(-1) || "2026-12-31"));
-const width = Math.max(1100, items.length * 130),
-  height = 460,
-  trunk = 338;
-const timeX = (date: string) => 100 + ((Date.parse(date) - first) / (last - first)) * (width - 270);
-const points = items.map(({ data }, i) => ({
-  x: data.start ? timeX(data.start) : 120 + i * 120,
-  y: [228, 149, 224, 91, 45, 224, 272][i % 7],
-}));
-const filters = [
-  ["all", "全部"],
-  ["active", "活跃"],
-  ["paused", "暂停"],
-  ["archived", "已归档"],
-  ["frozen", "不再关注"],
-];
+const startX = (date?: string, index = 0) =>
+  (date ? (Date.parse(date) - first) / (last - first) : index / items.length) * 21 - 1;
+const topicLanes = new Map<string, number>();
+const laneSequence = [1, -1, -1, 1];
+const points = items.map(({ id, data }, index) => {
+  const x = startX(data.start, index);
+  const topic = roots.get(id)!;
+  let lane = topicLanes.get(topic);
+  if (lane === undefined) {
+    lane = laneSequence[topicLanes.size % laneSequence.length];
+    topicLanes.set(topic, lane);
+  }
+  return { x, y: lane * 1.5, z: 0.5 };
+});
+const branches = items.map(({ id, data }, index) => {
+  const isRoot = !data.parent;
+  const parentPoint = data.parent ? points[lookup.get(data.parent)!] : undefined;
+  const siblings = data.parent ? items.filter((item) => item.data.parent === data.parent) : [];
+  const sibling = siblings.findIndex((item) => item.id === id);
+  const children = items.filter((item) => item.data.parent === id);
+  const lastChild = Math.max(
+    ...children.map((child) => {
+      const childIndex = lookup.get(child.id)!;
+      const siblings = items.filter((item) => item.data.parent === child.data.parent);
+      const sibling = siblings.findIndex((item) => item.id === child.id);
+      const childFork = points[index].x - 2.6 + sibling * 0.3;
+      const childStart = Math.max(points[childIndex].x + 1.25, childFork + 3);
+      const childMerge = ["completed", "settling"].includes(child.data.status)
+        ? Math.max(childStart + 1.5, startX(child.data.end, childIndex))
+        : childStart;
+      return Math.max(childFork + 2, childMerge + 0.5);
+    }),
+    startX(data.end, index),
+    points[index].x,
+  );
+  const side = parentPoint ? Math.sign(parentPoint.y) || 1 : Math.sign(points[index].y) || 1;
+  const point = isRoot
+    ? { x: lastChild + 2.5, y: side * 1.35, z: 0.35 }
+    : {
+        x: Math.max(points[index].x + 1.25, parentPoint!.x - 2.6 + sibling * 0.3 + 3),
+        y: parentPoint!.y + side * (0.75 + sibling * 0.62),
+        z: 0.5 - sibling * 0.55,
+      };
+  const parent = parentPoint
+    ? {
+        x: parentPoint.x - 2.6 + sibling * 0.3,
+        y: parentPoint.y * 0.82,
+        z: parentPoint.z,
+      }
+    : { x: points[index].x - 2.2, y: 0, z: 0 };
+  return {
+    id,
+    status: data.status,
+    topic: data.topic || data.stage,
+    start: parent,
+    end: point,
+    parentId: data.parent || null,
+    forkX: parent.x,
+    merge:
+      parentPoint && ["settling", "completed"].includes(data.status)
+        ? {
+            x: point.x + 2.5,
+            y: parentPoint.y,
+            z: parentPoint.z,
+          }
+        : null,
+    archive:
+      isRoot && ["settling", "completed"].includes(data.status)
+        ? {
+            x: point.x + 3,
+            y: 0,
+            z: 0,
+          }
+        : null,
+  };
+});
 ---
 
-<Base title="学习与探索" description="沿着好奇心探索，将学习的分支收拢为自己的知识。">
-  <main id="main-content" class="container learning-page">
-    <header class="page-heading">
-      <h1>学习与探索</h1>
-      <p>正在追的问题、暂时搁置的方向，以及已经归档的实践。</p>
-    </header>
-    <section class="branch-space" data-learning aria-label="学习分支空间">
-      <div class="roadmap-toolbar">
-        <div class="filters" role="group" aria-label="筛选状态">
-          {filters.map(([id, label]) => (
-            <button type="button" data-filter={id} aria-pressed={id === "all"}>
-              {label}
+<Base title="学习与探索" description="从归档主干延伸出的学习与探索路径。" immersive>
+  <main id="main-content" class="learning-world" data-learning>
+    <h1 class="sr-only">学习与探索</h1>
+    <div class="world-sticky">
+      <div
+        class="world-scene"
+        data-scene
+        data-branches={JSON.stringify(branches)}
+        role="group"
+        aria-label="由发光粒子和分叉曲线构成的三维学习与探索空间"
+      >
+        {items.map(({ data }, i) => (
+          <>
+            <button
+              class="study-node"
+              data-node={i}
+              data-side={branches[i].end.y < 0 ? "below" : "above"}
+              data-status={data.status}
+              aria-controls={`study-detail-${i}`}
+              aria-expanded="false"
+              aria-label={`${data.title}，${statusLabels[data.status]}`}
+              hidden
+            >
+              <span class="study-dot" aria-hidden="true"></span>
+              {["watching", "in-progress"].includes(data.status) && (
+                <span class="study-label">{data.focus || data.title}</span>
+              )}
             </button>
-          ))}
-        </div>
-        <div class="controls">
-          <label>
-            <input type="checkbox" data-history checked />
-            历史路径
-          </label>
-          <label>
-            时间缩放
-            <input type="range" data-zoom min="75" max="180" step="5" value="100" />
-            <output data-scale>100%</output>
-          </label>
-          <button type="button" data-motion aria-pressed="false">
-            暂停动画
-          </button>
-        </div>
-      </div>
-
-      <div class="roadmap-scroll" role="region" aria-label="可横向滚动的学习路线" tabindex="0">
-        <div
-          class="roadmap-plane"
-          style={`--canvas-width:${width}px;height:${height}px`}
-          data-width={width}
-        >
-          <svg
-            class="trunk-svg"
-            width="100%"
-            height={height}
-            viewBox={`0 0 ${width} ${height}`}
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            {Array.from({ length: 60 }, (_, i) => (
-              <circle
-                cx={(i * 197 + 53) % width}
-                cy={(i * 71 + 33) % height}
-                r={i % 4 === 0 ? 1.3 : 0.7}
-                fill="currentColor"
-                opacity={0.12 + (i % 4) * 0.07}
-              />
-            ))}
-            <path class="trunk-bloom" d={`M 30 ${trunk} H ${width - 32}`} />
-            <path class="archive-trunk" d={`M 30 ${trunk} H ${width - 32}`} />
-            <text x="30" y={trunk + 28} class="date-label">
-              归档主干
-            </text>
-            {[0, 0.25, 0.5, 0.75, 1].map((n) => (
-              <text class="date-label" x={100 + n * (width - 270)} y={trunk + 94}>
-                {new Date(first + n * (last - first)).toISOString().slice(0, 10)}
-              </text>
-            ))}
-          </svg>
-          {items.map(({ id, data, index }) => {
-            const p = points[index],
-              parent = data.parent
-                ? points[lookup.get(data.parent)!.index]
-                : { x: Math.max(22, p.x - 185), y: trunk };
-            const span = p.x - parent.x;
-            const path = `M ${parent.x} ${parent.y} C ${parent.x + span * 0.42} ${parent.y}, ${p.x - span * 0.32} ${p.y}, ${p.x} ${p.y}`;
-            const archiveX = data.end ? timeX(data.end) : p.x + 90;
-            const bend = (archiveX - p.x) * 0.48;
-            const curve = `M ${p.x} ${p.y} C ${p.x + bend} ${p.y}, ${archiveX - bend} ${trunk}, ${archiveX} ${trunk}`;
-            const returned = data.status === "completed",
-              returning = returned || data.status === "settling";
-            return (
-              <div
-                class="branch-layer"
-                data-branch={id}
-                data-topic={data.topic || data.stage}
-                data-status={data.status}
-                style={`--delay:${index * 110}ms;--cycle:${6 + (index % 4)}s;--phase:-${index * 1.3}s`}
-              >
-                <svg
-                  width="100%"
-                  height={height}
-                  viewBox={`0 0 ${width} ${height}`}
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path class:list={["aura", { history: returned }]} d={path} />
-                  <path
-                    class:list={["branch-path", { history: returned }]}
-                    d={path}
-                    pathLength="1"
-                  />
-                  {returning && (
-                    <path
-                      class:list={["return-path", { settling: !returned, history: returned }]}
-                      d={curve}
-                      pathLength="1"
-                    />
-                  )}
-                  {returned && <circle class="archive-node" cx={archiveX} cy={trunk} r="6" />}
-                  {["watching", "in-progress", "settling"].includes(data.status) && (
-                    <circle class="particle" r="3">
-                      <animateMotion
-                        dur={`${7 + (index % 3)}s`}
-                        repeatCount="indefinite"
-                        path={data.status === "settling" ? curve : path}
-                      />
-                    </circle>
-                  )}
-                </svg>
-                <button
-                  type="button"
-                  class="branch-node"
-                  data-node={id}
-                  aria-controls={`detail-${id}`}
-                  aria-expanded="false"
-                  style={`left:${((returned ? archiveX : p.x) / width) * 100}%;top:${returned ? trunk : p.y}px`}
-                >
-                  <span class="node-dot" aria-hidden="true"></span>
-                  <span class="node-label">
-                    <small>{labels[data.status]}</small>
-                    <span>{data.title.replace(/（示例）$/, "")}</span>
-                  </span>
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <p class="hint" role="status" aria-live="polite" data-result>
-        {items.length
-          ? `${items.length} 个探索节点 · 点击节点查看学习记录`
-          : "学习规划正在整理中。"}
-      </p>
-      <noscript>
-        <p>所有学习记录列在下方，启用 JavaScript 可使用节点交互、筛选与缩放。</p>
-      </noscript>
-      <div class="roadmap-details">
-        {items.map(({ id, data, Content }) => (
-          <article id={`detail-${id}`} data-detail={id} tabindex="-1">
-            <header>
-              <div>
-                <p class="eyebrow">
-                  {data.topic || data.stage} · {labels[data.status]}
-                </p>
-                <h2>{data.title}</h2>
-              </div>
-              <button type="button" data-close>
-                关闭 ×
-              </button>
-            </header>
-            <dl>
-              <div>
-                <dt>开始时间</dt>
-                <dd>{data.start || "未记录"}</dd>
-              </div>
-              <div>
-                <dt>完成时间</dt>
-                <dd>{data.end || "未记录"}</dd>
-              </div>
-              <div>
-                <dt>下一步</dt>
-                <dd>{data.next || "暂未安排"}</dd>
-              </div>
-            </dl>
-            <h3>备注</h3>
-            <div class="prose">
-              <Content />
-            </div>
-          </article>
+            <aside class="study-detail" id={`study-detail-${i}`} data-status={data.status} hidden>
+              <p class="study-meta">
+                {data.topic || data.stage} · {statusLabels[data.status]}
+              </p>
+              <h2>{data.title}</h2>
+              {data.focus && <p>{data.focus}</p>}
+              {data.note && <p>{data.note}</p>}
+              <dl>
+                {data.start && (
+                  <>
+                    <dt>开始</dt>
+                    <dd>
+                      <time datetime={data.start}>{data.start}</time>
+                    </dd>
+                  </>
+                )}
+                {data.end && (
+                  <>
+                    <dt>{data.status === "frozen" ? "停止" : "结束"}</dt>
+                    <dd>
+                      <time datetime={data.end}>{data.end}</time>
+                    </dd>
+                  </>
+                )}
+                {data.next && (
+                  <>
+                    <dt>下一步</dt>
+                    <dd>{data.next}</dd>
+                  </>
+                )}
+              </dl>
+            </aside>
+          </>
         ))}
       </div>
-    </section>
+    </div>
+    <ul class="sr-only">
+      {items.map(({ data }) => (
+        <li>
+          {data.title}，{statusLabels[data.status]}，开始时间 {data.start || "未记录"}，完成时间
+          {data.end || "未记录"}，下一步 {data.next || "暂未安排"}
+        </li>
+      ))}
+    </ul>
   </main>
 </Base>
 <script>
   import "@/scripts/learning";
 </script>
-<style>
-  .learning-page {
-    padding-block: clamp(2.5rem, 6vw, 5rem) 5rem;
+<style is:global>
+  body.immersive {
+    --bg: #f5f2ea;
+    --text: #343831;
+    --muted: #77796f;
+    --line: #d7d6ca;
+    background: var(--bg);
   }
-  .learning-page .page-heading {
-    margin: 0 0 2rem;
-    padding: 0;
-    border: 0;
+  body.immersive .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 76%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--line) 40%, transparent);
+    backdrop-filter: blur(12px);
   }
-  .page-heading h1 {
-    letter-spacing: 0.035em;
+  body.immersive .site-footer,
+  body.immersive #image-preview {
+    display: none;
   }
-  .branch-space {
-    --sky: #101e2a;
-    --light: #c2d6df;
-    --ice: #93e4ef;
-    border: 1px solid var(--line);
-    border-radius: 18px;
+  .learning-world {
+    height: 300svh;
+  }
+  .world-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
     overflow: hidden;
-    background: var(--card);
+    background: var(--bg);
   }
-  .roadmap-toolbar,
-  .controls,
-  .filters,
-  .controls label {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
+  .world-scene {
+    position: absolute;
+    inset: 0;
+    cursor: crosshair;
   }
-  .roadmap-toolbar {
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.35rem;
+  .world-scene canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
   }
-  .filters {
-    gap: 0.2rem;
-  }
-  .controls {
-    gap: 0.85rem;
-    color: var(--muted);
-    font-size: 0.8rem;
-  }
-  .controls label {
-    gap: 0.35rem;
-  }
-  .controls input {
-    accent-color: var(--accent);
-  }
-  .controls input[type="range"] {
-    width: 4.5rem;
-  }
-  .controls output {
-    min-width: 4ch;
-  }
-  button {
-    font: inherit;
-    color: inherit;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-  .filters button,
-  .controls button,
-  [data-close] {
-    padding: 0.4rem 0.72rem;
-    border-radius: 100px;
-  }
-  .filters button[aria-pressed="true"],
-  .filters button:hover,
-  .controls button:hover {
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-  button:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
-  }
-  .roadmap-scroll {
-    position: relative;
-    overflow: auto;
-    background: var(--sky);
-    color: var(--light);
-    isolation: isolate;
-  }
-  .roadmap-plane {
-    width: max(100%, min(var(--canvas-width), 960px));
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
+  .world-scene[data-fallback="true"] {
     background:
-      radial-gradient(ellipse at 45% 24%, #183a4b 0%, transparent 54%),
-      linear-gradient(155deg, #101d2a, #101e2a 65%, #192e39);
+      radial-gradient(
+        ellipse at 20% 45%,
+        color-mix(in srgb, var(--accent) 16%, transparent),
+        transparent 35%
+      ),
+      radial-gradient(
+        ellipse at 70% 55%,
+        color-mix(in srgb, var(--secondary) 12%, transparent),
+        transparent 40%
+      ),
+      var(--bg);
   }
-  .roadmap-plane::before,
-  .roadmap-plane::after {
-    content: "";
+  :root[data-theme="dark"] .world-scene canvas {
+    mix-blend-mode: screen;
+  }
+  .world-scene {
+    --stream: #44483f;
+    --archive: #826348;
+    --quiet: #7b8076;
+    background: radial-gradient(ellipse at 52% 48%, #ffffff40, transparent 68%);
+  }
+  :root[data-theme="dark"] body.immersive {
+    --bg: #10141e;
+    --text: #e1e7f1;
+    --muted: #96a2b7;
+    --line: #303a4b;
+  }
+  :root[data-theme="dark"] .world-scene {
+    --stream: #91b7e7;
+    --archive: #b6a8cf;
+    --quiet: #7c899f;
+    background: radial-gradient(ellipse at 52% 48%, #26304c70, transparent 65%);
+  }
+  .study-node,
+  .study-detail {
+    --node-color: var(--stream);
+  }
+  .world-scene :is([data-status="completed"], [data-status="settling"]) {
+    --node-color: var(--archive);
+  }
+  .world-scene :is([data-status="planned"], [data-status="paused"], [data-status="frozen"]) {
+    --node-color: var(--quiet);
+  }
+  .study-node {
     position: absolute;
-    pointer-events: none;
-    inset: 0;
-    z-index: -1;
-  }
-  .roadmap-plane::before {
-    background: radial-gradient(ellipse at 58% 48%, #39829360 0%, transparent 58%);
-    animation: atmosphere 10s ease-in-out infinite alternate;
-    translate: var(--pan-x, 0) var(--pan-y, 0);
-  }
-  .roadmap-plane::after {
-    top: 69%;
-    inset-inline: -30%;
-    background-image:
-      linear-gradient(#a7c5cd20 1px, transparent 1px),
-      linear-gradient(90deg, #a7c5cd20 1px, transparent 1px);
-    background-size: 52px 25px;
-    transform: perspective(160px) rotateX(53deg);
-    transform-origin: 50% 100%;
-    mask-image: linear-gradient(transparent, #0008);
-  }
-  .trunk-svg,
-  .branch-layer,
-  .branch-layer svg {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .archive-trunk,
-  .trunk-bloom {
-    stroke: #e0bc87;
-    fill: none;
-  }
-  .archive-trunk {
-    stroke-width: 1.45;
-    animation: arrive 0.9s ease-out backwards;
-  }
-  .trunk-bloom {
-    stroke-width: 5;
-    filter: blur(5px);
-    opacity: 0.5;
-  }
-  .date-label {
-    fill: #bed0d8;
-    font: 12px var(--font-mono);
-  }
-  .branch-layer {
-    --ink: var(--ice);
-    color: var(--ink);
-    transition: opacity 0.4s;
-  }
-  .branch-layer[data-status="completed"] {
-    --ink: #e5c18f;
-  }
-  .branch-layer[data-status="settling"] {
-    --ink: #e7cba1;
-  }
-  .branch-layer[data-status="paused"],
-  .branch-layer[data-status="frozen"],
-  .branch-layer[data-status="planned"] {
-    --ink: #97adbc;
-  }
-  .branch-path,
-  .return-path,
-  .aura {
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-  }
-  .branch-path,
-  .return-path {
-    stroke-width: 1.75;
-    stroke-dasharray: 1;
-    animation: trace 1.8s ease both;
-    animation-delay: var(--delay);
-  }
-  .history {
-    opacity: 0.32;
-  }
-  .aura {
-    stroke-width: 7;
-    filter: blur(4px);
-    opacity: 0.16;
-  }
-  [data-status="in-progress"] .aura,
-  [data-status="watching"] .aura,
-  .settling {
-    animation: tide var(--cycle) ease-in-out var(--phase) infinite alternate;
-  }
-  [data-status="paused"] .branch-path,
-  [data-status="planned"] .branch-path {
-    stroke-dasharray: 0.015 0.017;
-  }
-  .return-path.settling {
-    stroke-dasharray: 0.018 0.013;
-  }
-  .archive-node {
-    fill: #192c38;
-    stroke: var(--ink);
-    stroke-width: 2;
-  }
-  .particle {
-    fill: var(--ink);
-    filter: drop-shadow(0 0 4px currentColor);
-  }
-  .branch-node {
-    position: absolute;
-    pointer-events: auto;
-    transform: translate(-6px, -50%);
-    display: flex;
-    align-items: center;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    border: 0;
     padding: 0;
-    gap: 0.5rem;
-    text-align: left;
-    color: var(--ink);
-    animation: arrive 1.5s ease backwards;
-    animation-delay: var(--delay);
-  }
-  .node-dot {
-    position: relative;
-    flex: none;
-    width: 12px;
-    height: 12px;
-    border: 2px solid currentColor;
-    border-radius: 100%;
-    background: #182e3a;
-    box-shadow: 0 0 8px currentColor;
-  }
-  [data-status="in-progress"] .node-dot::after,
-  [data-status="watching"] .node-dot::after,
-  [data-status="settling"] .node-dot::after {
-    content: "";
-    position: absolute;
-    inset: -6px;
-    border: 1px solid currentColor;
+    background: none;
+    cursor: pointer;
+    color: var(--node-color);
+    display: grid;
+    place-items: center;
     border-radius: 50%;
-    animation: pulse var(--cycle) ease-out var(--phase) infinite;
   }
-  [data-status="frozen"] .node-dot {
-    border-radius: 2px;
+  .world-scene [hidden] {
+    display: none;
+  }
+  .study-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 12%, transparent);
+  }
+  .study-node:is([data-status="planned"], [data-status="paused"], [data-status="frozen"])
+    .study-dot {
+    background: var(--bg);
+    border: 1.5px solid currentColor;
     box-shadow: none;
   }
-  .node-label {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    line-height: 1.5;
+  .study-node[data-status="frozen"] .study-dot {
+    border-radius: 1px;
+    transform: rotate(45deg);
+  }
+  .study-node[aria-expanded="true"] .study-dot {
+    outline: 1px solid currentColor;
+    outline-offset: 5px;
+  }
+  .study-label {
+    position: absolute;
+    left: 50%;
+    bottom: calc(50% + 13px);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: min(15em, 58vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
-    padding: 3px 8px;
-    border-radius: 5px;
-    background: linear-gradient(90deg, #142936ee, #142936b8 85%, transparent);
-    color: #eef5f8;
-    font-size: 0.93rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    border: 1px solid color-mix(in srgb, var(--stream) 32%, transparent);
+    border-radius: 1em;
+    padding: 0.18em 0.8em;
   }
-  .node-label small {
-    font-size: 0.69rem;
-    letter-spacing: 0.08em;
-    color: var(--ink);
+  :root[data-theme="dark"] .study-dot {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, currentColor 14%, transparent),
+      0 0 10px currentColor;
   }
-  .branch-layer.is-dimmed {
-    opacity: 0.23;
+  .study-node[data-edge="left"] .study-label {
+    transform: none;
   }
-  .branch-layer.is-highlighted .branch-path {
-    stroke-width: 2.6;
+  .study-node[data-side="below"] .study-label {
+    top: calc(50% + 13px);
+    bottom: auto;
   }
-  .branch-node:is(:hover, :focus-visible) .node-dot {
-    background: currentColor;
-    scale: 1.28;
+  .study-node[data-edge="right"] .study-label {
+    transform: translateX(-100%);
   }
-  .hide-history .history,
-  [hidden] {
-    display: none !important;
+  .study-detail {
+    position: absolute;
+    z-index: 3;
+    inset: auto auto max(1rem, env(safe-area-inset-bottom)) clamp(1rem, 5vw, 5rem);
+    width: min(22rem, calc(100% - 2rem));
+    padding: 0.95rem 1.2rem;
+    max-height: 36svh;
+    overflow: auto;
+    background: color-mix(in srgb, var(--bg) 96%, transparent);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-inline-start: 3px solid var(--node-color);
+    border-radius: 0.7rem;
+    box-shadow: 0 0.5rem 2rem color-mix(in srgb, var(--quiet) 12%, transparent);
+    cursor: auto;
   }
-  .hint {
-    font-size: 0.83rem;
+  .study-detail p,
+  .study-detail h2,
+  .study-detail dl {
+    margin: 0 0 0.35rem;
+    overflow-wrap: anywhere;
+  }
+  .study-detail h2 {
+    font-size: 1.1rem;
+  }
+  .study-detail p,
+  .study-detail dl {
+    font-size: 0.88rem;
+  }
+  .study-detail .study-meta,
+  .study-detail dt {
     color: var(--muted);
-    padding: 0.8rem 1.5rem;
+  }
+  .study-detail dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15em 0.8em;
+  }
+  .study-detail dd {
     margin: 0;
-  }
-  .roadmap-details article {
-    border-top: 1px solid var(--line);
-    padding: clamp(1rem, 4vw, 2.6rem);
-  }
-  .roadmap-details header,
-  .roadmap-details dl {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  .roadmap-details dl {
-    justify-content: flex-start;
-    gap: 2rem;
-    flex-wrap: wrap;
-  }
-  .roadmap-details dt {
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
-  .roadmap-details dd {
-    margin: 0.35rem 0;
-  }
-  .roadmap-details h2 {
-    margin: 0;
-  }
-  .roadmap-details h3 {
-    margin: 1.5rem 0 0.4rem;
-    font-size: 0.85rem;
-    color: var(--muted);
-  }
-  @keyframes trace {
-    from {
-      stroke-dashoffset: 1;
-      opacity: 0;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes arrive {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes pulse {
-    0% {
-      transform: scale(0.7);
-      opacity: 0.04;
-    }
-    40% {
-      opacity: 0.55;
-    }
-    100% {
-      transform: scale(1.85);
-      opacity: 0;
-    }
-  }
-  @keyframes tide {
-    from {
-      opacity: 0.16;
-    }
-    to {
-      opacity: 0.6;
-    }
-  }
-  @keyframes atmosphere {
-    from {
-      opacity: 0.28;
-      scale: 1;
-    }
-    to {
-      opacity: 0.9;
-      scale: 1.12;
-    }
-  }
-  .motion-paused *,
-  .motion-paused *::before,
-  .motion-paused *::after {
-    animation-play-state: paused !important;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .branch-space *,
-    .branch-space *::before,
-    .branch-space *::after {
-      animation: none !important;
-      transition: none !important;
-    }
-    .particle {
-      display: none;
-    }
-  }
-  @media (max-width: 640px) {
-    .roadmap-toolbar {
-      padding: 0.8rem;
-    }
-    .filters button {
-      padding: 0.4rem 0.52rem;
-    }
-    .controls {
-      gap: 0.55rem;
-    }
   }
 </style>
