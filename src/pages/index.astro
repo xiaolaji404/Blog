@@ -1,120 +1,288 @@
 ---
 import Base from "@/layouts/BaseLayout.astro";
 import Icon from "@/components/Icon.astro";
-import PostCard from "@/components/PostCard.astro";
 import { site } from "@/config";
-import { getPosts, getBooks, bookURL } from "@/lib/content";
-const posts = await getPosts();
-const books = await getBooks();
-const lead = posts.find((p) => p.data.featured) ?? posts[0];
-const rest = posts.filter((p) => p.id !== lead?.id).slice(0, 3);
+import { getPosts, getBooks, getChapters, bookURL, postURL, formatDate } from "@/lib/content";
+
+const posts = (await getPosts()).slice(0, 4);
+const books = await Promise.all(
+  (await getBooks()).slice(0, 3).map(async (book) => ({
+    book,
+    chapters: (await getChapters(book.id)).length,
+  })),
+);
 ---
 
 <Base>
-  <main id="main-content">
-    <section class="container hero" aria-labelledby="hero-title">
-      <div class="hero-copy entrance">
-        <p class="eyebrow">
-          <span class="blue-dash"></span>
-          {site.name} · {site.role}
-        </p>
-        <h1 id="hero-title">
-          运维实践，
-          <br />
-          阅读与思考<span class="brand-period">。</span>
-        </h1>
-        <p class="hero-description">{site.intro}</p>
-        <div class="hero-buttons">
-          <a href="/posts/" class="button primary">
-            阅读博客 <Icon name="arrow" size={18} />
-          </a>
-          <a href="/about/" class="button secondary">
-            关于我 <Icon name="arrow" size={18} />
-          </a>
-        </div>
-        <p class="hero-footnote">可观测性 · 云原生 · 技术译读</p>
+  <main id="main-content" class="container journal">
+    <section class="cover" aria-labelledby="cover-title">
+      <a class="signature" href="/about/">
+        {site.name} · {site.role}
+        <Icon name="diagonal" size={14} />
+      </a>
+      <div class="profile-panel entrance portrait">
+        <img
+          src="/avatar.svg"
+          width="220"
+          height="220"
+          alt="星陨的橙发人物头像"
+          fetchpriority="high"
+        />
       </div>
-      <aside class="profile-panel entrance" aria-label="关于星陨">
-        <div class="profile-portrait">
-          <div class="profile-interests">
-            <span>可观测性</span>
-            <span>云原生</span>
-            <span>持续学习</span>
-          </div>
-          <img
-            src="/avatar.svg"
-            width="220"
-            height="220"
-            alt="星陨的橙发人物头像"
-            loading="eager"
-            fetchpriority="high"
-          />
-        </div>
-        <div class="profile-note">
-          <span class="eyebrow">在这里记录</span>
-          <p>
-            工作中遇到的问题，读过的技术资料，
-            <br class="desktop-break" />
-            以及逐渐形成的自己的理解。
-          </p>
-        </div>
-      </aside>
+      <h1 id="cover-title">
+        运维实践，
+        <br />
+        阅读与思考<span class="brand-period">。</span>
+      </h1>
+      <p class="intro">{site.intro}</p>
+      <div class="cover-links">
+        <a href="/posts/" class="button primary">
+          阅读博客 <Icon name="arrow" size={16} />
+        </a>
+        <a href="/books/" class="button secondary">
+          图书与教程 <Icon name="book" size={16} />
+        </a>
+      </div>
+    </section>
+    <section class="issue" aria-labelledby="recent-title">
+      <header>
+        <h2 id="recent-title">最近更新</h2>
+        <a href="/posts/" class="text-link">
+          全部博客 <Icon name="arrow" size={16} />
+        </a>
+      </header>
+      {posts.length ? (
+        <ul class="entries">
+          {posts.map((post) => {
+            const date = post.data.modDatetime ?? post.data.pubDatetime;
+            return (
+              <li>
+                <a class="entry" href={postURL(post.id)} aria-labelledby={`title-${post.id}`}>
+                  <time datetime={date.toISOString()}>{formatDate(date)}</time>
+                  <div class="excerpt">
+                    <h3 id={`title-${post.id}`}>{post.data.title}</h3>
+                    <p>{post.data.description}</p>
+                  </div>
+                  <span class="read-arrow">
+                    <Icon name="arrow" size={18} />
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p class="empty-state">第一篇博客正在整理中。</p>
+      )}
     </section>
     {books.length > 0 && (
-      <section class="container section" aria-labelledby="books-title">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">系统地读，慢慢地写</p>
-            <h2 id="books-title">图书与教程</h2>
-          </div>
+      <section class="issue" aria-labelledby="books-title">
+        <header>
+          <h2 id="books-title">图书与教程</h2>
           <a href="/books/" class="text-link">
-            全部内容 <Icon name="arrow" size={16} />
+            全部图书 <Icon name="arrow" size={16} />
           </a>
-        </div>
-        <div class="book-grid">
-          {books.slice(0, 3).map((book) => (
-            <a class="book-card" href={bookURL(book.id)}>
-              <Icon name="book" size={28} />
-              <span>{book.data.status === "completed" ? "已完成" : "更新中"}</span>
-              <h3>{book.data.title}</h3>
-              <p>{book.data.description}</p>
+        </header>
+        <div class="shelf">
+          {books.map(({ book, chapters }) => (
+            <a class="volume" href={bookURL(book.id)}>
+              <Icon name="book" size={24} />
+              <div>
+                <small>
+                  {book.data.status === "completed" ? "已完成" : "更新中"} · {chapters} 章
+                </small>
+                <h3>{book.data.title}</h3>
+                <p>{book.data.description}</p>
+              </div>
+              <span class="read-arrow">
+                <Icon name="arrow" size={18} />
+              </span>
             </a>
           ))}
         </div>
       </section>
     )}
-    <section class="container section recent-section" aria-labelledby="recent-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">持续积累</p>
-          <h2 id="recent-title">最近在写</h2>
-        </div>
-        <a href="/posts/" class="text-link subtle">
-          全部博客 <Icon name="arrow" size={16} />
-        </a>
-      </div>
-      {lead ? (
-        <div class="recent-grid">
-          <PostCard post={lead} featured />
-          <div class="recent-list">
-            {rest.map((post) => (
-              <PostCard post={post} />
-            ))}
-          </div>
-        </div>
-      ) : (
-        <p class="empty-state">第一篇博客正在整理中。</p>
-      )}
-    </section>
-    <section class="container connect-section" aria-label="保持联系">
-      <div>
-        <p class="eyebrow">保持连接</p>
-        <h2>让新的记录，来到你的阅读器。</h2>
-        <p>通过 RSS 订阅更新，也欢迎在 GitHub 交流。</p>
-      </div>
-      <a href="/rss.xml" class="button secondary">
-        <Icon name="rss" size={18} /> RSS 订阅 <Icon name="arrow" size={16} />
-      </a>
-    </section>
   </main>
 </Base>
+
+<style>
+  .journal {
+    max-width: 1060px;
+  }
+  .cover {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "signature portrait" "title portrait" "intro portrait" "links portrait";
+    align-content: center;
+    column-gap: clamp(24px, 6vw, 96px);
+    padding-block: clamp(36px, 5vw, 76px);
+  }
+  .signature {
+    grid-area: signature;
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 8px;
+    color: var(--secondary);
+    font-size: 0.9rem;
+  }
+  .signature:is(:hover, :focus-visible) {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .cover h1 {
+    grid-area: title;
+    margin: 16px 0;
+    font:
+      650 clamp(2.6rem, 4.2vw, 4rem)/1.25 "Songti SC",
+      "Noto Serif CJK SC",
+      "Source Han Serif SC",
+      SimSun,
+      serif;
+  }
+  .intro {
+    grid-area: intro;
+    max-width: 36em;
+    line-height: 1.85;
+    color: var(--muted);
+  }
+  .cover-links {
+    grid-area: links;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .portrait {
+    grid-area: portrait;
+    align-self: center;
+    padding: 10px;
+    width: clamp(172px, 19vw, 236px);
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .portrait img {
+    width: 100%;
+    border-radius: 7px;
+  }
+  .issue {
+    border-top: 1px solid var(--line);
+    padding-block: 26px clamp(34px, 4vw, 54px);
+  }
+  .issue header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .issue h2 {
+    font-size: clamp(1.35rem, 2vw, 1.65rem);
+  }
+  .entries {
+    list-style: none;
+  }
+  .entries li + li {
+    border-top: 1px solid var(--line);
+  }
+  .entry,
+  .volume {
+    display: grid;
+    align-items: center;
+    gap: clamp(12px, 2vw, 28px);
+    border-radius: 6px;
+    padding: 18px 12px;
+    transition: background-color 0.18s;
+  }
+  .entry {
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  }
+  .entry time,
+  .volume small {
+    color: var(--secondary);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .issue h3 {
+    font-size: 1.125rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .issue p {
+    color: var(--muted);
+    font-size: 0.91rem;
+    margin-top: 4px;
+    line-height: 1.75;
+  }
+  .excerpt p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .read-arrow {
+    color: var(--accent);
+    transition: transform 0.18s;
+  }
+  .volume {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    background: var(--surface);
+    padding: 22px;
+    border-inline-start: 3px solid var(--secondary);
+  }
+  .shelf {
+    display: grid;
+    gap: 12px;
+  }
+  :is(.entry, .volume):focus-visible {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  @media (hover: hover) {
+    :is(.entry, .volume):hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    :is(.entry, .volume):is(:hover, :focus-visible) .read-arrow {
+      transform: translateX(3px);
+    }
+  }
+  @media (max-width: 620px) {
+    .cover {
+      grid-template-columns: auto 1fr;
+      grid-template-areas: "portrait signature" "title title" "intro intro" "links links";
+      column-gap: 12px;
+      padding-block: 26px 32px;
+    }
+    .portrait {
+      width: 48px;
+      border-radius: 50%;
+      padding: 0;
+      box-shadow: none;
+    }
+    .portrait img {
+      border-radius: inherit;
+    }
+    .signature {
+      align-self: center;
+    }
+    .entry {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 12px;
+      padding: 14px 4px;
+    }
+    .excerpt {
+      grid-column: 1;
+    }
+    .entry .read-arrow {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+    .volume {
+      padding: 16px 12px;
+    }
+  }
+</style>
