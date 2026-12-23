@@ -25,11 +25,16 @@ for (const chapter of chapters) {
   sections.set(key, group);
 }
 const orderedSections = [...sections.values()].sort((a, b) => a.order - b.order);
+const titleParts = book.data.title.split(/(?<=：)/);
 ---
 
 <aside class="book-navigation">
   <details open>
-    <summary>{book.data.title}</summary>
+    <summary>
+      {titleParts.map((part) => (
+        <span>{part}</span>
+      ))}
+    </summary>
     <nav aria-label="章节导航">
       <a href={bookURL(book.id)} aria-current={!current ? "page" : undefined}>
         本书介绍

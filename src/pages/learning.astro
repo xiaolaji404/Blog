@@ -118,10 +118,13 @@ const orderedItems = branches.map((branch) => itemById.get(branch.id)!);
 </script>
 <style is:global>
   body.immersive {
-    --bg: #eee7d8;
-    --text: #344139;
-    --muted: #786f61;
-    --line: #c6bba8;
+    --bg: #f6f0e4;
+    --text: #35382f;
+    --muted: #706e61;
+    --line: #cec4b1;
+    --sketch-border: #91856f;
+    --accent: #a95035;
+    --secondary: #50664f;
     background: var(--bg);
   }
   body.immersive .site-header {
@@ -172,10 +175,13 @@ const orderedItems = branches.map((branch) => itemById.get(branch.id)!);
       var(--bg);
   }
   :root[data-theme="dark"] body.immersive {
-    --bg: #202925;
-    --text: #e3dfcf;
-    --muted: #aaa897;
-    --line: #505b52;
+    --bg: #22251f;
+    --text: #eee7d8;
+    --muted: #b9b09e;
+    --line: #4d5044;
+    --sketch-border: #7c7c6c;
+    --accent: #e5a07b;
+    --secondary: #b1c3a3;
   }
   :root[data-theme="dark"] .world-scene {
     --stream: #d3dcca;
@@ -250,7 +256,7 @@ const orderedItems = branches.map((branch) => itemById.get(branch.id)!);
     white-space: nowrap;
     font-size: 0.82rem;
     font-weight: 600;
-    font-family: "Segoe Print", "KaiTi", "STKaiti", cursive;
+    font-family: var(--font-hand);
     color: var(--text);
     background: color-mix(in srgb, var(--bg) 90%, transparent);
     border: 1px solid color-mix(in srgb, var(--stream) 55%, transparent);
@@ -281,7 +287,7 @@ const orderedItems = branches.map((branch) => itemById.get(branch.id)!);
     box-shadow: 3px 4px 0 color-mix(in srgb, var(--quiet) 15%, transparent);
     pointer-events: none;
     font-size: 0.82rem;
-    font-family: "Segoe Print", "KaiTi", "STKaiti", cursive;
+    font-family: var(--font-hand);
   }
   .study-tooltip strong,
   .study-tooltip span {
@@ -300,7 +306,7 @@ const orderedItems = branches.map((branch) => itemById.get(branch.id)!);
     color: var(--muted);
     font-size: 0.7rem;
     font-variant-numeric: tabular-nums;
-    font-family: "Segoe Print", "KaiTi", "STKaiti", cursive;
+    font-family: var(--font-hand);
     white-space: nowrap;
     pointer-events: none;
   }
@@ -331,7 +337,7 @@ const orderedItems = branches.map((branch) => itemById.get(branch.id)!);
     border-inline-start: 2px solid var(--node-color);
     border-radius: 3px 13px 5px 9px;
     box-shadow: 5px 6px 0 color-mix(in srgb, var(--quiet) 14%, transparent);
-    font-family: "Segoe Print", "KaiTi", "STKaiti", cursive;
+    font-family: var(--font-hand);
     cursor: auto;
   }
   .study-detail p,
