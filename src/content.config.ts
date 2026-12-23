@@ -71,4 +71,15 @@ const chapters = defineCollection({
     draft: z.boolean().default(false),
   }),
 });
-export const collections = { posts, books, chapters };
+const learning = defineCollection({
+  loader: glob({ base: "./src/content/learning", pattern: "**/*.md" }),
+  schema: z.object({
+    title: z.string().min(1),
+    stage: z.string().min(1),
+    stageOrder: z.number().int().min(1),
+    order: z.number().int().min(1),
+    status: z.enum(["planned", "in-progress", "completed"]).default("planned"),
+    draft: z.boolean().default(false),
+  }),
+});
+export const collections = { posts, books, chapters, learning };

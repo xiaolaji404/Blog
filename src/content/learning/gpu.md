@@ -1,0 +1,12 @@
+---
+title: GPU 运维入门（示例）
+stage: 专项学习
+stageOrder: 3
+order: 1
+status: planned
+---
+
+这是一条计划中状态的示例。开始学习后，将状态改为 `in-progress`。
+
+- 了解 GPU 资源、驱动与容器运行环境。
+- 在实验环境中练习资源分配、监控和故障排查。

@@ -36,7 +36,24 @@ pnpm run verify
 
 搜索使用上次正式构建的索引，修改内容后执行 `pnpm run build` 更新。草稿和未来文章只在开发环境显示，正式构建不会收录。
 
-## 修改个人信息
+## 维护学习路线
+
+`/learning/` 展示学习规划。每个学习项在 `src/content/learning/` 下使用一个 Markdown 文件，正文可写目标、实践笔记和资料链接。初始内容均为示例，请替换为自己的实际进度。
+
+```yaml
+---
+title: Kubernetes 基础
+stage: 云原生实践
+stageOrder: 2
+order: 1
+status: planned
+draft: false
+---
+```
+
+`stage` 为阶段名称，同一阶段使用相同的 `stageOrder`，阶段按 `stageOrder` 升序排列，阶段内按 `order` 升序排列。`status` 可设为 `planned`（计划中）、`in-progress`（进行中）或 `completed`（已完成）。设置 `draft: true` 可隐藏该项，更新后重新构建发布。
+
+## 个人信息配置
 
 - `src/config.ts`：姓名、简介与社交链接。
 - `src/pages/about.astro`：关于页面正文。
