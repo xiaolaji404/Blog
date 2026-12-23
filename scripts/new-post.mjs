@@ -17,7 +17,7 @@ if (
   !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
   !["original", "translation", "interpretation"].includes(values.type)
 ) {
-  process.stderr.write('用法：npm run new -- "博客标题" --slug my-post --type original\n');
+  process.stderr.write('用法：pnpm run new -- "博客标题" --slug my-post --type original\n');
   process.exit(1);
 }
 async function checkSlugs(dir) {

@@ -13,28 +13,28 @@
 需要 Node.js 24 LTS。
 
 ```sh
-npm ci
-npm run dev -- --background
+pnpm install --frozen-lockfile
+pnpm run dev -- --background
 ```
 
-根据终端输出打开本地地址。管理服务可使用 `npx astro dev status`、`npx astro dev logs`、`npx astro dev stop`。
+根据终端输出打开本地地址。管理服务可使用 `pnpm astro dev status`、`pnpm astro dev logs`、`pnpm astro dev stop`。
 
 ## 发布博客
 
 ```sh
-npm run new -- "博客标题" --slug my-post
-npm run new -- "一份资料的翻译" --slug translated-notes --type translation
+pnpm run new -- "博客标题" --slug my-post
+pnpm run new -- "一份资料的翻译" --slug translated-notes --type translation
 ```
 
 编辑生成的 `src/content/posts/<slug>/index.md`，图片放在同一目录。预览满意后，将 `draft` 改为 `false`，执行：
 
 ```sh
-npm run verify
+pnpm run verify
 ```
 
 提交并推送到 `dev`，检查满意后再合并到 `main`。完整字段和图书组织方式见 [写作指南](docs/WRITING.md)。
 
-搜索使用上次正式构建的索引，修改内容后执行 `npm run build` 更新。草稿和未来文章只在开发环境显示，正式构建不会收录。
+搜索使用上次正式构建的索引，修改内容后执行 `pnpm run build` 更新。草稿和未来文章只在开发环境显示，正式构建不会收录。
 
 ## 修改个人信息
 
@@ -48,9 +48,23 @@ npm run verify
 
 ## 构建
 
-`npm run build` 执行内容校验、Astro 类型检查、静态构建和中文 Pagefind 索引。输出目录为 `dist/`，可部署到静态托管平台。
+`pnpm run build` 执行内容校验、Astro 类型检查、静态构建和中文 Pagefind 索引。输出目录为 `dist/`，可部署到静态托管平台。
 
-`npm run verify` 还会检查格式、回归测试，以及生成页面的站内链接、图片和主标题。
+`pnpm run verify` 还会检查格式、回归测试，以及生成页面的站内链接、图片和主标题。
+
+## EdgeOne Pages 部署
+
+这是 Astro 的静态站点，不需要 Node 服务器适配器。EdgeOne Pages 项目连接仓库后填写以下构建配置：
+
+- 构建命令：`pnpm run build`
+- 输出目录：`dist`
+- Node.js 版本：`22.23.4` 或更高的偶数版本
+
+仓库中的 `packageManager` 字段和 `pnpm-lock.yaml` 会让构建环境使用固定的 pnpm 版本。部署时可设置 `SITE_URL` 为实际域名，生成正确的 sitemap 和规范链接。
+
+## 作为模板发布
+
+复制仓库后执行 `pnpm install`，修改 `src/config.ts`、`src/pages/about.astro` 和 `public/avatar.svg`，再把文章放入 `src/content/posts/`。`dist/`、`.astro/`、`node_modules/` 和环境变量文件已排除在版本控制之外，模板仓库可以直接作为 Astro 项目起点。
 
 ## 内容与来源
 
@@ -59,5 +73,5 @@ npm run verify
 Astro 官方空白模板初始化命令：
 
 ```sh
-npm create astro@latest -- --template minimal
+pnpm create astro@latest --template minimal
 ```
