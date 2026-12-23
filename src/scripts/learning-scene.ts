@@ -3,19 +3,9 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { layoutLearning, todayInTimezone } from "@/lib/learning-layout";
+import type { BranchData, LearningItem } from "@/lib/learning-layout";
 
-type Point = { x: number; y: number; z: number };
-type BranchData = {
-  id: string;
-  topic: string;
-  status: string;
-  start: Point;
-  end: Point;
-  parentId: string | null;
-  forkX: number;
-  merge: Point | null;
-  archive: Point | null;
-};
 type Ribbon = { curve: THREE.Curve<THREE.Vector3>; radius: number; weight: number };
 type Branch = {
   data: BranchData;
@@ -39,12 +29,17 @@ function seededRandom(seed: number) {
   };
 }
 
-export function createLearningScene(host: HTMLElement, data: BranchData[]) {
+export function createLearningScene(host: HTMLElement, source: LearningItem[]) {
+  const {
+    branches: data,
+    range,
+    ticks,
+  } = layoutLearning(source, todayInTimezone(host.dataset.timezone || "Asia/Shanghai"));
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const random = seededRandom(4721);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
-  camera.position.set(0, 0.3, 11.5);
+  camera.position.set(0, 0.3, Math.max(11.5, (range.maxY + 1.2) / Math.tan((24 * Math.PI) / 180)));
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
     alpha: true,
@@ -54,14 +49,14 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
   const pixelRatio = Math.min(window.devicePixelRatio, innerWidth < 700 ? 1 : 1.2);
   renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.86;
+  renderer.toneMapping = THREE.NoToneMapping;
   renderer.domElement.setAttribute("aria-hidden", "true");
   host.append(renderer.domElement);
   const composer = new EffectComposer(renderer);
   composer.setPixelRatio(pixelRatio * 0.85);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(800, 500), 0, 0.45, 0.65);
+  bloom.strength = 0;
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
   const themeColor = (name: string) =>
@@ -127,7 +122,7 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
     ambientBrightness: number[] = [],
     ambientSizes: number[] = [],
     ambientProgress: number[] = [];
-  for (let index = 0; index < (innerWidth < 700 ? 45 : 90); index++) {
+  for (let index = 0; index < 0; index++) {
     ambientPositions.push(
       (random() - 0.3) * 32,
       (random() - 0.5) * 3.8,
@@ -142,30 +137,18 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
     ambientBrightness,
     ambientSizes,
     ambientProgress,
-    0.12,
+    0,
   );
   ambient.particles.frustumCulled = false;
   scene.add(ambient.particles);
-  function makeCurve(start: Point, end: Point, destination: Point | null, direction: number) {
-    const finish = destination || end,
-      span = finish.x - start.x;
-    return new THREE.CubicBezierCurve3(
-      new THREE.Vector3(start.x, start.y, start.z),
-      destination
-        ? new THREE.Vector3(start.x + span * 0.32, end.y + direction * 0.65, end.z)
-        : new THREE.Vector3(start.x + span * 0.32, start.y, start.z),
-      destination
-        ? new THREE.Vector3(finish.x - span * 0.32, end.y + direction * 0.65, end.z)
-        : new THREE.Vector3(finish.x - span * 0.38, finish.y, finish.z),
-      new THREE.Vector3(finish.x, finish.y, finish.z),
-    );
-  }
   function onTrunk(x: number, target = new THREE.Vector3()) {
-    return target.set(x, Math.sin(x * 0.3) * 0.24, Math.cos(x * 0.3) * 0.32);
+    return target.set(x, Math.sin(x * 2.7) * 0.012 + Math.sin(x * 6.3) * 0.004, 0);
   }
   class TrunkCurve extends THREE.Curve<THREE.Vector3> {
     override getPoint(time: number, target = new THREE.Vector3()) {
-      return onTrunk(time * 54 - 18, target);
+      const from = range.startX - 30;
+      const to = range.endX + 30;
+      return onTrunk(from + time * (to - from), target);
     }
   }
   const trunkCurve = new TrunkCurve();
@@ -179,6 +162,47 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
     }
     return curve.getPoint((low + high) / 2);
   }
+  function tangentAtX(curve: THREE.Curve<THREE.Vector3>, x: number) {
+    const before = pointAtX(curve, x - 0.02);
+    const after = pointAtX(curve, x + 0.02);
+    const dx = Math.max(0.001, after.x - before.x);
+    return new THREE.Vector3(1, (after.y - before.y) / dx, (after.z - before.z) / dx);
+  }
+  function makeCurve(
+    start: THREE.Vector3,
+    end: THREE.Vector3,
+    laneY: number,
+    closed: boolean,
+    startTangent: THREE.Vector3,
+    endTangent: THREE.Vector3,
+  ) {
+    const curve = new THREE.CurvePath<THREE.Vector3>();
+    const span = Math.max(0.001, end.x - start.x);
+    const bend = Math.min(1.2, span * (closed ? 0.3 : 0.45));
+    const laneStart = new THREE.Vector3(start.x + bend, laneY, 0);
+    const startControl = start.clone().addScaledVector(startTangent, bend * 0.45);
+    curve.add(
+      new THREE.CubicBezierCurve3(
+        start,
+        startControl,
+        new THREE.Vector3(laneStart.x - bend * 0.4, laneY, 0),
+        laneStart,
+      ),
+    );
+    const laneEnd = new THREE.Vector3(closed ? end.x - bend : end.x, laneY, 0);
+    if (laneEnd.x > laneStart.x) curve.add(new THREE.LineCurve3(laneStart, laneEnd));
+    if (closed) {
+      curve.add(
+        new THREE.CubicBezierCurve3(
+          laneEnd,
+          new THREE.Vector3(laneEnd.x + bend * 0.4, laneY, 0),
+          end.clone().addScaledVector(endTangent, -bend * 0.45),
+          end,
+        ),
+      );
+    }
+    return curve;
+  }
   function createRibbon(
     curve: THREE.Curve<THREE.Vector3>,
     radius: number,
@@ -187,7 +211,7 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
     phase: number,
     delay = 0,
   ) {
-    const segments = 256,
+    const segments = Math.max(256, Math.ceil(curve.getLength() * 12)),
       positions: number[] = [],
       progress: number[] = [],
       sides: number[] = [],
@@ -196,11 +220,20 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
     for (let index = 0; index <= segments; index++) {
       const time = index / segments;
       curve.getPoint(time, point);
-      const width = radius * (0.65 + Math.pow(Math.sin(time * Math.PI), 0.7) * 0.35),
-        twist = time * 12 + phase,
-        dy = width,
-        dz = Math.sin(twist) * width * 0.32;
-      positions.push(point.x, point.y + dy, point.z + dz, point.x, point.y - dy, point.z - dz);
+      const taper = Math.sin(time * Math.PI) ** 2;
+      const wobble =
+        (Math.sin(point.x * 3.8 + phase * 2.3) * 0.018 +
+          Math.sin(point.x * 11.2 + phase * 1.7) * 0.007) *
+        taper;
+      const width = radius * (0.92 + Math.sin(index * 0.63 + phase * 3) * 0.08);
+      positions.push(
+        point.x,
+        point.y + wobble + width,
+        point.z,
+        point.x,
+        point.y + wobble - width,
+        point.z,
+      );
       progress.push(time, time);
       sides.push(-1, 1);
       if (index < segments) {
@@ -226,12 +259,12 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
         uReturnFlow: { value: 0 },
         uLuminous: luminous,
       },
-      vertexShader: `attribute float aProgress;attribute float aSide;uniform float uTime;uniform float uPhase;varying float vProgress;varying float vSide;varying float vDepth;void main(){vProgress=aProgress;vSide=aSide;vec4 mv=modelViewMatrix*vec4(position,1.);vDepth=-mv.z;gl_Position=projectionMatrix*mv;}`,
-      fragmentShader: `uniform vec3 uColor;uniform vec3 uSecondary;uniform float uTime;uniform float uOpacity;uniform float uGrowth;uniform float uHover;uniform float uPhase;uniform float uDelay;uniform float uReturnFlow;uniform float uLuminous;varying float vProgress;varying float vSide;varying float vDepth;void main(){float growth=clamp(uGrowth*1.35-uDelay,0.,1.);if(vProgress>growth)discard;float thread=pow(max(0.,1.-abs(vSide)),.65);float alpha=thread*uOpacity;vec3 color=mix(uColor,uSecondary,mix(.025,.13+.09*sin(vProgress*19.+uPhase),uLuminous));float energy=1.+thread*.18+uHover*.4;float pulse=fract(vProgress-uTime*.24);energy+=uReturnFlow*exp(-80.*(pulse-.5)*(pulse-.5));vec3 outputColor=color*(1.+uLuminous*(energy-1.));gl_FragColor=vec4(outputColor,alpha*(1.+uHover*.3));}`,
+      vertexShader: `attribute float aProgress;attribute float aSide;varying float vProgress;varying float vSide;void main(){vProgress=aProgress;vSide=aSide;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `uniform vec3 uColor;uniform float uOpacity;uniform float uGrowth;uniform float uHover;uniform float uPhase;uniform float uDelay;varying float vProgress;varying float vSide;void main(){if(vProgress>clamp(uGrowth*1.35-uDelay,0.,1.))discard;float edge=pow(max(0.,1.-abs(vSide)),.45);float grain=.9+.07*sin(vProgress*347.+uPhase*4.)+.03*sin(vProgress*913.+uPhase*7.);gl_FragColor=vec4(uColor,edge*grain*uOpacity*(1.+uHover*.25));}`,
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
-      blending: luminous.value ? THREE.AdditiveBlending : THREE.NormalBlending,
+      blending: THREE.NormalBlending,
     });
     return { mesh: new THREE.Mesh(geometry, material), material };
   }
@@ -239,8 +272,8 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
     trunkRibbons: Ribbon[] = [],
     trunkMaterials: THREE.ShaderMaterial[] = [];
   for (let index = 0; index < 2; index++) {
-    const radius = index === 0 ? 0.065 : 0.021,
-      ribbon = createRibbon(trunkCurve, radius, accent, index === 0 ? 0.96 : 0.5, index * 2.5);
+    const radius = index === 0 ? 0.025 : 0.014,
+      ribbon = createRibbon(trunkCurve, radius, accent, index === 0 ? 0.88 : 0.3, index * 2.5);
     trunk.add(ribbon.mesh);
     trunkMaterials.push(ribbon.material);
     trunkRibbons.push({
@@ -278,24 +311,45 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
     cloud.material.uniforms.uColor.value = color;
     return cloud;
   }
-  const trunkCloud = cloudAlong(trunkRibbons, accent, 28, 0.12);
-  trunk.add(trunkCloud.particles);
+  const trunkCloud = cloudAlong(trunkRibbons, accent, 0, 0);
   const labels = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-node]")),
+    tooltip = host.querySelector<HTMLElement>("[data-tooltip]")!,
+    tooltipTitle = tooltip.querySelector<HTMLElement>("[data-tooltip-title]")!,
+    tooltipSummary = tooltip.querySelector<HTMLElement>("[data-tooltip-summary]")!,
     curves = new Map<string, THREE.Curve<THREE.Vector3>>();
+  const tickElements = ticks.map((tick) => {
+    const element = document.createElement("span");
+    element.className = "timeline-tick";
+    if (tick.today) element.classList.add("timeline-tick-today");
+    element.textContent = tick.label;
+    element.setAttribute("aria-hidden", "true");
+    host.append(element);
+    return { tick, element };
+  });
   const branches: Branch[] = data.map((branchData, index) => {
     const group = new THREE.Group(),
       color = statusColor(branchData.status).clone(),
+      planned = branchData.status === "planned",
       active = ["in-progress", "watching"].includes(branchData.status),
       strength = active ? 1 : branchData.status === "frozen" ? 0.62 : 0.86,
-      direction = Math.sign(branchData.end.y) || 1,
       parent = branchData.parentId ? curves.get(branchData.parentId) : undefined;
     if (branchData.parentId && !parent) throw new Error(`找不到父分支 ${branchData.parentId}`);
-    if (parent && branchData.forkX > parent.getPoint(1).x)
-      throw new Error(`学习分支 ${branchData.id} 的分叉点晚于父分支末端`);
-    const start = parent ? pointAtX(parent, branchData.forkX) : onTrunk(branchData.start.x),
-      destination = branchData.merge || branchData.archive,
-      mergePoint = destination && parent ? pointAtX(parent, destination.x) : destination,
-      curve = makeCurve(start, branchData.end, mergePoint, direction);
+    const start = parent ? pointAtX(parent, branchData.forkX) : onTrunk(branchData.forkX),
+      end = branchData.closed
+        ? parent
+          ? pointAtX(parent, branchData.endX)
+          : onTrunk(branchData.endX)
+        : new THREE.Vector3(range.endX + 30, branchData.laneY, 0),
+      curve = planned
+        ? new THREE.LineCurve3(start, start.clone().add(new THREE.Vector3(0.001, 0, 0)))
+        : makeCurve(
+            start,
+            end,
+            branchData.laneY,
+            branchData.closed,
+            parent ? tangentAtX(parent, branchData.forkX) : new THREE.Vector3(1, 0, 0),
+            parent ? tangentAtX(parent, branchData.endX) : new THREE.Vector3(1, 0, 0),
+          );
     curves.set(branchData.id, curve);
     const ribbons: Ribbon[] = [{ curve, radius: 0.022, weight: 0.5 }],
       lineMaterials: THREE.ShaderMaterial[] = [];
@@ -309,24 +363,40 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
       group.add(line.mesh);
       lineMaterials.push(line.material);
     };
-    addLine(curve, active ? 0.034 : 0.028, active ? 0.98 : 0.9, index * 0.55);
-    addLine(curve, active ? 0.017 : 0.012, 0.46, index * 0.55 + 1.4);
-    const anchor = curve.getPoint(destination ? 1 : 0.8),
-      cloud = cloudAlong(
-        ribbons,
-        color,
-        branchData.status === "completed" ? 26 : 38,
-        0.2 * strength,
-      );
-    group.add(cloud.particles);
+    if (!planned) {
+      addLine(curve, active ? 0.031 : 0.026, 0.9, index * 0.55);
+      addLine(curve, active ? 0.016 : 0.014, 0.32, index * 0.55 + 1.4);
+    }
+    const anchor = planned
+        ? start.clone()
+        : pointAtX(
+            curve,
+            branchData.closed
+              ? branchData.forkX + (branchData.endX - branchData.forkX) * 0.55
+              : Math.max(branchData.forkX, branchData.endX - 0.7),
+          ),
+      cloud = cloudAlong(planned ? [] : ribbons, color, 0, 0);
     scene.add(group);
     const hitMaterial = new THREE.MeshBasicMaterial({ visible: false }),
-      hitMeshes = [curve].map((path) => {
-        const hit = new THREE.Mesh(new THREE.TubeGeometry(path, 24, 0.18, 4, false), hitMaterial);
-        hit.userData.branchId = branchData.id;
-        group.add(hit);
-        return hit;
-      });
+      hitMeshes = planned
+        ? [new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), hitMaterial)]
+        : [
+            new THREE.Mesh(
+              new THREE.TubeGeometry(
+                curve,
+                Math.max(96, Math.ceil(curve.getLength() * 8)),
+                0.18,
+                4,
+                false,
+              ),
+              hitMaterial,
+            ),
+          ];
+    hitMeshes.forEach((hit) => {
+      if (planned) hit.position.copy(anchor);
+      hit.userData.branchId = branchData.id;
+      group.add(hit);
+    });
     return {
       data: branchData,
       group,
@@ -350,16 +420,12 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
     pointer = new THREE.Vector2(3, 3),
     projected = new THREE.Vector3();
   let hovered: Branch | undefined, pinned: Branch | undefined;
-  const endTravel = Math.max(
-      16,
-      ...branches.map((branch) => Math.max(branch.anchor.x, branch.data.end.x)),
-    ),
-    currentAnchor = branches.find((branch) => branch.data.status === "in-progress")?.anchor,
-    initialTravel = Math.max(0, Math.min(endTravel, (currentAnchor?.x || 0) - 3));
-  let width = 1,
+  let startTravel = range.startX + 4,
+    endTravel = Math.max(startTravel, range.endX - 4),
+    width = 1,
     height = 1,
-    targetTravel = 0,
-    travel = initialTravel,
+    targetTravel = startTravel,
+    travel = startTravel,
     growth = reducedMotion.matches ? 1 : 0,
     pointerX = 0,
     pointerY = 0,
@@ -372,10 +438,14 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
     sampledTime = 0,
     qualityReduced = false;
   const resize = () => {
+    const firstResize = width === 1;
     ({ width, height } = host.getBoundingClientRect());
     camera.aspect = width / height;
     camera.fov = width < 700 ? 62 : 48;
     camera.updateProjectionMatrix();
+    const halfWidth = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z * camera.aspect;
+    startTravel = range.startX + Math.min(4, halfWidth * 0.9);
+    endTravel = Math.max(startTravel, range.endX - Math.min(4, halfWidth * 0.55));
     renderer.setSize(width, height, false);
     composer.setSize(width, height);
     ambient.material.uniforms.uPixelRatio.value = renderer.getPixelRatio();
@@ -383,6 +453,8 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
     branches.forEach((branch) => {
       branch.particleMaterial.uniforms.uPixelRatio.value = renderer.getPixelRatio();
     });
+    onScroll();
+    if (firstResize) travel = targetTravel;
     if (!running) draw(0);
   };
   const resizeObserver = new ResizeObserver(resize);
@@ -391,7 +463,7 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
     const world = host.closest<HTMLElement>("[data-learning]")!,
       distance = Math.max(1, world.offsetHeight - innerHeight),
       progress = Math.min(1, Math.max(0, -world.getBoundingClientRect().top / distance));
-    targetTravel = progress === 0 ? initialTravel : progress * endTravel;
+    targetTravel = startTravel + progress * (endTravel - startTravel);
     if (reducedMotion.matches) draw(0);
   };
   function render(now: number) {
@@ -432,7 +504,7 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
     trunkCloud.material.uniforms.uGrowth.value = Math.min(1, growth * 1.2);
     trunkMaterials.forEach((material) => {
       material.uniforms.uTime.value = elapsed;
-      material.uniforms.uGrowth.value = Math.min(1, growth * 1.25);
+      material.uniforms.uGrowth.value = 1;
     });
     branches.forEach((branch, index) => {
       const highlight =
@@ -459,6 +531,14 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
         if (branch.label.dataset.edge !== edge) branch.label.dataset.edge = edge;
       }
     });
+    tickElements.forEach(({ tick, element }) => {
+      projected.set(tick.x, 0, 0).project(camera);
+      const x = ((projected.x + 1) * width) / 2;
+      const y = ((1 - projected.y) * height) / 2;
+      element.hidden = x < 24 || x > width - 24;
+      if (!element.hidden)
+        element.style.transform = `translate(${Math.round(x)}px, ${Math.round(y + 17)}px) translateX(-50%)`;
+    });
     composer.render();
   }
   function syncPlayback() {
@@ -473,19 +553,38 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
       composer.render();
     }
   }
-  function select(branch?: Branch) {
+  function positionTooltip(clientX: number, clientY: number) {
+    const bounds = host.getBoundingClientRect();
+    tooltip.style.left = `${Math.max(12, Math.min(clientX - bounds.left + 16, width - tooltip.offsetWidth - 12))}px`;
+    tooltip.style.top = `${Math.max(60, Math.min(clientY - bounds.top + 16, height - tooltip.offsetHeight - 12))}px`;
+  }
+  function select(branch?: Branch, clientX?: number, clientY?: number) {
     if (hovered === branch) return;
-    if (hovered) {
-      hovered.detail.hidden = true;
-      hovered.label.setAttribute("aria-expanded", "false");
-    }
     hovered = branch;
-    if (branch) {
-      branch.detail.hidden = false;
-      branch.label.setAttribute("aria-expanded", "true");
+    tooltip.hidden = !branch || Boolean(pinned);
+    if (branch && !pinned) {
+      tooltipTitle.textContent = branch.data.title;
+      tooltipSummary.textContent = branch.data.summary;
+      if (clientX !== undefined && clientY !== undefined) positionTooltip(clientX, clientY);
+      else {
+        const bounds = branch.label.getBoundingClientRect();
+        positionTooltip(bounds.right, bounds.top);
+      }
     }
     host.style.cursor = branch ? "pointer" : "crosshair";
     if (reducedMotion.matches) draw(0);
+  }
+  function pin(branch?: Branch) {
+    if (pinned) {
+      pinned.detail.hidden = true;
+      pinned.label.setAttribute("aria-expanded", "false");
+    }
+    pinned = branch;
+    if (pinned) {
+      pinned.detail.hidden = false;
+      pinned.label.setAttribute("aria-expanded", "true");
+    }
+    tooltip.hidden = Boolean(pinned) || !hovered;
   }
   function pick(event: MouseEvent) {
     const target = event.target instanceof Element ? event.target : null,
@@ -510,26 +609,29 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
       !pinned &&
       event.pointerType !== "touch" &&
       !(event.target as Element).closest(".study-detail")
-    )
-      select(pick(event));
+    ) {
+      const branch = pick(event);
+      select(branch, event.clientX, event.clientY);
+      if (branch) positionTooltip(event.clientX, event.clientY);
+    }
   };
   const onClick = (event: MouseEvent) => {
     if ((event.target as Element).closest(".study-detail")) return;
     const branch = pick(event);
-    pinned = pinned === branch ? undefined : branch;
-    select(pinned);
+    pin(pinned === branch ? undefined : branch);
+    select(pinned, event.clientX, event.clientY);
   };
   const onFocus = (event: FocusEvent) => {
     const label = (event.target as Element).closest<HTMLButtonElement>("[data-node]");
     if (label) {
-      pinned = undefined;
+      pin();
       select(branches[Number(label.dataset.node)]);
     }
   };
   const onBlur = () => select(pinned),
     onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        pinned = undefined;
+        pin();
         select();
       }
     },
@@ -549,16 +651,7 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
     secondary.copy(themeColor("--archive"));
     muted.copy(themeColor("--quiet"));
     luminous.value = document.documentElement.dataset.theme === "dark" ? 1 : 0;
-    bloom.strength = luminous.value ? 0.22 : 0;
-    scene.traverse((object) => {
-      if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
-        const material = object.material as THREE.ShaderMaterial;
-        if (material.uniforms?.uLuminous) {
-          material.blending = luminous.value ? THREE.AdditiveBlending : THREE.NormalBlending;
-          material.needsUpdate = true;
-        }
-      }
-    });
+    bloom.strength = 0;
     branches.forEach((branch) => {
       branch.color.copy(statusColor(branch.data.status));
     });
@@ -620,6 +713,7 @@ export function createLearningScene(host: HTMLElement, data: BranchData[]) {
     composer.passes.forEach((pass) => pass.dispose());
     composer.dispose();
     renderer.dispose();
+    tickElements.forEach(({ element }) => element.remove());
     renderer.domElement.remove();
   };
 }

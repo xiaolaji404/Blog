@@ -1,5 +1,6 @@
 ---
 title: 指标基础（示例）
+summary: 梳理服务指标的含义，并将它们用于问题定位。
 stage: 云原生实践
 stageOrder: 2
 order: 2

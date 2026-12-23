@@ -1,5 +1,6 @@
 ---
 title: 告警演练（示例）
+summary: 通过一次演练检验告警降噪与故障响应流程。
 stage: 云原生实践
 stageOrder: 2
 order: 4

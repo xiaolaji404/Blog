@@ -1,5 +1,6 @@
 ---
 title: GPU 运维入门（示例）
+summary: 从驱动、容器运行环境和资源分配开始学习 GPU 运维。
 stage: 专项学习
 stageOrder: 3
 order: 1

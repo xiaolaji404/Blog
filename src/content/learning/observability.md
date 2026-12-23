@@ -1,5 +1,6 @@
 ---
 title: 可观测性实践（示例）
+summary: 在实验环境中研究指标、链路与告警如何协同定位故障。
 stage: 云原生实践
 stageOrder: 2
 order: 1

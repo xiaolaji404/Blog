@@ -75,6 +75,7 @@ const learning = defineCollection({
   loader: glob({ base: "./src/content/learning", pattern: "**/*.md" }),
   schema: z.object({
     title: z.string().min(1),
+    summary: z.string().trim().min(1).max(80),
     stage: z.string().min(1),
     stageOrder: z.number().int().min(1),
     order: z.number().int().min(1),
@@ -85,10 +86,7 @@ const learning = defineCollection({
     focus: z.string().trim().min(1).optional(),
     note: z.string().trim().min(1).optional(),
     parent: z.string().optional(),
-    start: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/)
-      .optional(),
+    start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     end: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)

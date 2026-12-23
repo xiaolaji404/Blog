@@ -1,5 +1,7 @@
 ---
 import Base from "@/layouts/BaseLayout.astro";
+import { site } from "@/config";
+import { layoutLearning, todayInTimezone } from "@/lib/learning-layout";
 import { getCollection } from "astro:content";
 
 const statusLabels = {
@@ -17,113 +19,19 @@ const items = (await getCollection("learning", ({ data }) => !data.draft)).sort(
     a.data.order - b.data.order ||
     a.id.localeCompare(b.id),
 );
-const lookup = new Map(items.map((item, index) => [item.id, index]));
-const depthCache = new Map<string, number>();
-const getDepth = (id: string): number => {
-  if (depthCache.has(id)) return depthCache.get(id)!;
-  const parent = items[lookup.get(id)!].data.parent;
-  const depth = parent ? getDepth(parent) + 1 : 0;
-  depthCache.set(id, depth);
-  return depth;
-};
-const roots = new Map<string, string>();
-for (const item of items) {
-  const visited = new Set([item.id]);
-  let root = item;
-  let parent = item.data.parent;
-  while (parent) {
-    const parentIndex = lookup.get(parent);
-    if (parentIndex === undefined || visited.has(parent)) {
-      throw new Error("学习节点引用不存在或形成循环：" + item.id);
-    }
-    visited.add(parent);
-    root = items[parentIndex];
-    parent = root.data.parent;
-  }
-  roots.set(item.id, root.data.topic || root.id);
-}
-items.sort((a, b) => getDepth(a.id) - getDepth(b.id) || a.id.localeCompare(b.id));
-const dates = items
-  .flatMap(({ data }) => [data.start, data.end].filter((date): date is string => Boolean(date)))
-  .sort();
-const first = Date.parse(dates[0] || "2026-01-01");
-const last = Math.max(first + 86400000 * 30, Date.parse(dates.at(-1) || "2026-12-31"));
-const startX = (date?: string, index = 0) =>
-  (date ? (Date.parse(date) - first) / (last - first) : index / items.length) * 21 - 1;
-const topicLanes = new Map<string, number>();
-const laneSequence = [1, -1, -1, 1];
-const points = items.map(({ id, data }, index) => {
-  const x = startX(data.start, index);
-  const topic = roots.get(id)!;
-  let lane = topicLanes.get(topic);
-  if (lane === undefined) {
-    lane = laneSequence[topicLanes.size % laneSequence.length];
-    topicLanes.set(topic, lane);
-  }
-  return { x, y: lane * 1.5, z: 0.5 };
-});
-const branches = items.map(({ id, data }, index) => {
-  const isRoot = !data.parent;
-  const parentPoint = data.parent ? points[lookup.get(data.parent)!] : undefined;
-  const siblings = data.parent ? items.filter((item) => item.data.parent === data.parent) : [];
-  const sibling = siblings.findIndex((item) => item.id === id);
-  const children = items.filter((item) => item.data.parent === id);
-  const lastChild = Math.max(
-    ...children.map((child) => {
-      const childIndex = lookup.get(child.id)!;
-      const siblings = items.filter((item) => item.data.parent === child.data.parent);
-      const sibling = siblings.findIndex((item) => item.id === child.id);
-      const childFork = points[index].x - 2.6 + sibling * 0.3;
-      const childStart = Math.max(points[childIndex].x + 1.25, childFork + 3);
-      const childMerge = ["completed", "settling"].includes(child.data.status)
-        ? Math.max(childStart + 1.5, startX(child.data.end, childIndex))
-        : childStart;
-      return Math.max(childFork + 2, childMerge + 0.5);
-    }),
-    startX(data.end, index),
-    points[index].x,
-  );
-  const side = parentPoint ? Math.sign(parentPoint.y) || 1 : Math.sign(points[index].y) || 1;
-  const point = isRoot
-    ? { x: lastChild + 2.5, y: side * 1.35, z: 0.35 }
-    : {
-        x: Math.max(points[index].x + 1.25, parentPoint!.x - 2.6 + sibling * 0.3 + 3),
-        y: parentPoint!.y + side * (0.75 + sibling * 0.62),
-        z: 0.5 - sibling * 0.55,
-      };
-  const parent = parentPoint
-    ? {
-        x: parentPoint.x - 2.6 + sibling * 0.3,
-        y: parentPoint.y * 0.82,
-        z: parentPoint.z,
-      }
-    : { x: points[index].x - 2.2, y: 0, z: 0 };
-  return {
-    id,
-    status: data.status,
-    topic: data.topic || data.stage,
-    start: parent,
-    end: point,
-    parentId: data.parent || null,
-    forkX: parent.x,
-    merge:
-      parentPoint && ["settling", "completed"].includes(data.status)
-        ? {
-            x: point.x + 2.5,
-            y: parentPoint.y,
-            z: parentPoint.z,
-          }
-        : null,
-    archive:
-      isRoot && ["settling", "completed"].includes(data.status)
-        ? {
-            x: point.x + 3,
-            y: 0,
-            z: 0,
-          }
-        : null,
-  };
-});
+const source = items.map(({ id, data }) => ({
+  id,
+  title: data.title,
+  summary: data.summary,
+  status: data.status,
+  topic: data.topic || data.stage,
+  parentId: data.parent || null,
+  start: data.start,
+  end: data.end || null,
+}));
+const { branches } = layoutLearning(source, todayInTimezone(site.timezone));
+const itemById = new Map(items.map((item) => [item.id, item]));
+const orderedItems = branches.map((branch) => itemById.get(branch.id)!);
 ---
 
 <Base title="学习与探索" description="从归档主干延伸出的学习与探索路径。" immersive>
@@ -133,20 +41,21 @@ const branches = items.map(({ id, data }, index) => {
       <div
         class="world-scene"
         data-scene
-        data-branches={JSON.stringify(branches)}
+        data-branches={JSON.stringify(source)}
+        data-timezone={site.timezone}
         role="group"
         aria-label="由发光粒子和分叉曲线构成的三维学习与探索空间"
       >
-        {items.map(({ data }, i) => (
+        {orderedItems.map(({ data }, i) => (
           <>
             <button
               class="study-node"
               data-node={i}
-              data-side={branches[i].end.y < 0 ? "below" : "above"}
+              data-side={branches[i].laneY < 0 ? "below" : "above"}
               data-status={data.status}
               aria-controls={`study-detail-${i}`}
               aria-expanded="false"
-              aria-label={`${data.title}，${statusLabels[data.status]}`}
+              aria-label={`${data.title}，${statusLabels[data.status]}。${data.summary}`}
               hidden
             >
               <span class="study-dot" aria-hidden="true"></span>
@@ -188,10 +97,14 @@ const branches = items.map(({ id, data }, index) => {
             </aside>
           </>
         ))}
+        <div class="study-tooltip" data-tooltip role="tooltip" hidden>
+          <strong data-tooltip-title></strong>
+          <span data-tooltip-summary></span>
+        </div>
       </div>
     </div>
     <ul class="sr-only">
-      {items.map(({ data }) => (
+      {orderedItems.map(({ data }) => (
         <li>
           {data.title}，{statusLabels[data.status]}，开始时间 {data.start || "未记录"}，完成时间
           {data.end || "未记录"}，下一步 {data.next || "暂未安排"}
@@ -205,10 +118,10 @@ const branches = items.map(({ id, data }, index) => {
 </script>
 <style is:global>
   body.immersive {
-    --bg: #f5f2ea;
-    --text: #343831;
-    --muted: #77796f;
-    --line: #d7d6ca;
+    --bg: #eee7d8;
+    --text: #344139;
+    --muted: #786f61;
+    --line: #c6bba8;
     background: var(--bg);
   }
   body.immersive .site-header {
@@ -246,39 +159,33 @@ const branches = items.map(({ id, data }, index) => {
     height: 100%;
   }
   .world-scene[data-fallback="true"] {
-    background:
-      radial-gradient(
-        ellipse at 20% 45%,
-        color-mix(in srgb, var(--accent) 16%, transparent),
-        transparent 35%
-      ),
-      radial-gradient(
-        ellipse at 70% 55%,
-        color-mix(in srgb, var(--secondary) 12%, transparent),
-        transparent 40%
-      ),
-      var(--bg);
-  }
-  :root[data-theme="dark"] .world-scene canvas {
-    mix-blend-mode: screen;
+    background: var(--bg);
   }
   .world-scene {
-    --stream: #44483f;
-    --archive: #826348;
-    --quiet: #7b8076;
-    background: radial-gradient(ellipse at 52% 48%, #ffffff40, transparent 68%);
+    --stream: #3b4e43;
+    --archive: #a9654e;
+    --quiet: #776f61;
+    background:
+      radial-gradient(circle at 12% 19%, #8a765418 0 0.7px, transparent 1.2px) 0 0 / 19px 23px,
+      radial-gradient(circle at 71% 63%, #8a765412 0 0.6px, transparent 1px) 5px 8px / 27px 31px,
+      repeating-linear-gradient(116deg, transparent 0 48px, #866d4510 49px, transparent 50px 94px),
+      var(--bg);
   }
   :root[data-theme="dark"] body.immersive {
-    --bg: #10141e;
-    --text: #e1e7f1;
-    --muted: #96a2b7;
-    --line: #303a4b;
+    --bg: #202925;
+    --text: #e3dfcf;
+    --muted: #aaa897;
+    --line: #505b52;
   }
   :root[data-theme="dark"] .world-scene {
-    --stream: #91b7e7;
-    --archive: #b6a8cf;
-    --quiet: #7c899f;
-    background: radial-gradient(ellipse at 52% 48%, #26304c70, transparent 65%);
+    --stream: #d3dcca;
+    --archive: #d1a083;
+    --quiet: #a8aea1;
+    background:
+      radial-gradient(circle at 12% 19%, #d8cfaa14 0 0.7px, transparent 1.2px) 0 0 / 19px 23px,
+      radial-gradient(circle at 71% 63%, #d8cfaa0c 0 0.6px, transparent 1px) 5px 8px / 27px 31px,
+      repeating-linear-gradient(116deg, transparent 0 48px, #c2b99708 49px, transparent 50px 94px),
+      var(--bg);
   }
   .study-node,
   .study-detail {
@@ -310,21 +217,22 @@ const branches = items.map(({ id, data }, index) => {
     display: none;
   }
   .study-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 46% 54% 51% 49%;
     background: currentColor;
-    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 12%, transparent);
+    border: 1px solid var(--bg);
+    box-shadow: 1px 1px 0 color-mix(in srgb, currentColor 45%, transparent);
   }
   .study-node:is([data-status="planned"], [data-status="paused"], [data-status="frozen"])
     .study-dot {
     background: var(--bg);
-    border: 1.5px solid currentColor;
-    box-shadow: none;
+    border: 2px solid currentColor;
+    box-shadow: 0 0 0 2px var(--bg);
   }
   .study-node[data-status="frozen"] .study-dot {
-    border-radius: 1px;
-    transform: rotate(45deg);
+    border-radius: 2px;
+    transform: rotate(41deg);
   }
   .study-node[aria-expanded="true"] .study-dot {
     outline: 1px solid currentColor;
@@ -342,26 +250,72 @@ const branches = items.map(({ id, data }, index) => {
     white-space: nowrap;
     font-size: 0.82rem;
     font-weight: 600;
+    font-family: "Segoe Print", "KaiTi", "STKaiti", cursive;
     color: var(--text);
     background: color-mix(in srgb, var(--bg) 90%, transparent);
-    border: 1px solid color-mix(in srgb, var(--stream) 32%, transparent);
-    border-radius: 1em;
-    padding: 0.18em 0.8em;
-  }
-  :root[data-theme="dark"] .study-dot {
-    box-shadow:
-      0 0 0 3px color-mix(in srgb, currentColor 14%, transparent),
-      0 0 10px currentColor;
+    border: 1px solid color-mix(in srgb, var(--stream) 55%, transparent);
+    border-radius: 3px 8px 4px 7px;
+    padding: 0.18em 0.65em;
+    transform: translateX(-50%) rotate(-1deg);
   }
   .study-node[data-edge="left"] .study-label {
-    transform: none;
+    transform: rotate(-1deg);
   }
   .study-node[data-side="below"] .study-label {
     top: calc(50% + 13px);
     bottom: auto;
   }
   .study-node[data-edge="right"] .study-label {
-    transform: translateX(-100%);
+    transform: translateX(-100%) rotate(-1deg);
+  }
+  .study-tooltip {
+    position: absolute;
+    z-index: 4;
+    width: max-content;
+    max-width: min(22rem, calc(100vw - 2rem));
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 3px 10px 5px 8px;
+    background: color-mix(in srgb, var(--bg) 97%, transparent);
+    color: var(--text);
+    box-shadow: 3px 4px 0 color-mix(in srgb, var(--quiet) 15%, transparent);
+    pointer-events: none;
+    font-size: 0.82rem;
+    font-family: "Segoe Print", "KaiTi", "STKaiti", cursive;
+  }
+  .study-tooltip strong,
+  .study-tooltip span {
+    display: block;
+  }
+  .study-tooltip span {
+    margin-top: 0.18rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .timeline-tick {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    font-family: "Segoe Print", "KaiTi", "STKaiti", cursive;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .timeline-tick::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 3px);
+    height: 8px;
+    border-left: 1px solid var(--quiet);
+    transform: rotate(-6deg);
+  }
+  .timeline-tick-today {
+    color: var(--text);
+    font-weight: 700;
   }
   .study-detail {
     position: absolute;
@@ -374,9 +328,10 @@ const branches = items.map(({ id, data }, index) => {
     background: color-mix(in srgb, var(--bg) 96%, transparent);
     color: var(--text);
     border: 1px solid var(--line);
-    border-inline-start: 3px solid var(--node-color);
-    border-radius: 0.7rem;
-    box-shadow: 0 0.5rem 2rem color-mix(in srgb, var(--quiet) 12%, transparent);
+    border-inline-start: 2px solid var(--node-color);
+    border-radius: 3px 13px 5px 9px;
+    box-shadow: 5px 6px 0 color-mix(in srgb, var(--quiet) 14%, transparent);
+    font-family: "Segoe Print", "KaiTi", "STKaiti", cursive;
     cursor: auto;
   }
   .study-detail p,

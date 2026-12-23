@@ -1,5 +1,6 @@
 ---
 title: 链路关联（示例）
+summary: 探索链路数据与服务指标之间的关联方法。
 stage: 云原生实践
 stageOrder: 2
 order: 3

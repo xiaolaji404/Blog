@@ -1,5 +1,6 @@
 ---
 title: Linux 排障基础（示例）
+summary: 学习用进程、内存、磁盘和网络指标定位基础故障。
 stage: 系统基础
 stageOrder: 1
 order: 1
