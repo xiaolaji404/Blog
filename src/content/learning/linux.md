@@ -4,6 +4,10 @@ stage: 系统基础
 stageOrder: 1
 order: 1
 status: completed
+topic: 系统基础
+start: "2026-01-10"
+end: "2026-03-15"
+next: 将排障方法运用到实际案例
 ---
 
 这是一条已完成状态的示例，用于展示学习记录的组织方式。

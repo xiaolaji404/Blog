@@ -4,6 +4,9 @@ stage: 专项学习
 stageOrder: 3
 order: 1
 status: planned
+topic: GPU 运维
+start: "2026-08-01"
+next: 准备实验环境
 ---
 
 这是一条计划中状态的示例。开始学习后，将状态改为 `in-progress`。

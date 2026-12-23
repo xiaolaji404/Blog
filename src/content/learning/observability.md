@@ -4,6 +4,9 @@ stage: 云原生实践
 stageOrder: 2
 order: 1
 status: in-progress
+topic: 可观测性
+start: "2026-04-01"
+next: 完成一次告警演练
 ---
 
 这是一条进行中状态的示例。可以在这里持续补充实践记录和待解决的问题。

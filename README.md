@@ -46,12 +46,17 @@ title: Kubernetes 基础
 stage: 云原生实践
 stageOrder: 2
 order: 1
-status: planned
+topic: 云原生
+status: in-progress
+start: "2026-04-01"
+next: 部署第一个实验集群
 draft: false
 ---
 ```
 
-`stage` 为阶段名称，同一阶段使用相同的 `stageOrder`，阶段按 `stageOrder` 升序排列，阶段内按 `order` 升序排列。`status` 可设为 `planned`（计划中）、`in-progress`（进行中）或 `completed`（已完成）。设置 `draft: true` 可隐藏该项，更新后重新构建发布。
+每个文件对应一个节点。`topic` 相同的分支会一起高亮，省略时使用 `stage`。子分支用 `parent` 引用父节点的文件标识，例如 `parent: observability`。`start` 和 `end` 使用带引号的日期，正文记录备注。节点可独立更新，`draft: true` 可隐藏尚未发布的记录。公开节点的父节点也应公开。
+
+`watching` 为关注中，`in-progress` 为探索中，`paused` 为暂停。完成实践时填入 `end` 并设为 `settling`，笔记整理完后改为 `completed`，重新构建即可在主干上生成归档节点。`frozen` 会保留停止探索的位置，`planned` 用于尚未启动的规划。
 
 ## 个人信息配置
 
