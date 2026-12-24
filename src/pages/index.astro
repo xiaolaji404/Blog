@@ -17,7 +17,7 @@ const books = await Promise.all(
   <main id="main-content" class="container journal">
     <section class="cover" aria-labelledby="cover-title">
       <a class="signature" href="/about/">
-        <span aria-hidden="true">✳</span>
+        <Icon name="spark" size={21} class="signature-spark" />
         {site.name} · {site.role}
         <Icon name="diagonal" size={14} />
       </a>
@@ -138,15 +138,15 @@ const books = await Promise.all(
     justify-self: start;
     gap: 8px;
     color: var(--secondary);
-    font-family: var(--font-hand);
-    font-size: 0.88rem;
+    font-family: var(--font-label);
+    font-size: 0.9375rem;
     letter-spacing: 0.04em;
   }
 
-  .signature > span {
+  .signature :global(.signature-spark) {
     color: var(--accent);
-    font-size: 1.2rem;
-    line-height: 1;
+    flex-shrink: 0;
+    fill: color-mix(in srgb, var(--highlight) 60%, transparent);
     transform: rotate(-12deg);
     transition: transform 0.3s var(--motion-ease);
   }
@@ -155,7 +155,7 @@ const books = await Promise.all(
     color: var(--accent);
   }
 
-  .signature:is(:hover, :focus-visible) > span {
+  .signature:is(:hover, :focus-visible) :global(.signature-spark) {
     transform: rotate(24deg);
   }
 
@@ -164,7 +164,7 @@ const books = await Promise.all(
     margin: 25px 0 28px;
     font-family: var(--font-display);
     font-size: clamp(3.2rem, 5.5vw, 4.75rem);
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.32;
     letter-spacing: 0.015em;
   }
@@ -277,8 +277,8 @@ const books = await Promise.all(
     gap: 8px;
     margin-top: 13px;
     color: var(--muted);
-    font-family: var(--font-hand);
-    font-size: 0.7rem;
+    font-family: var(--font-label);
+    font-size: 0.875rem;
     letter-spacing: 0.08em;
   }
 
@@ -346,8 +346,8 @@ const books = await Promise.all(
     border-radius: 5px 8px 4px 7px;
     background: var(--highlight);
     color: var(--text);
-    font-family: var(--font-hand);
-    font-size: 0.7rem;
+    font-family: var(--font-label);
+    font-size: 0.875rem;
     font-weight: 400;
     transform: rotate(-5deg);
   }
@@ -386,22 +386,22 @@ const books = await Promise.all(
   .entry time,
   .volume small {
     color: var(--secondary);
-    font-family: var(--font-hand);
-    font-size: 0.75rem;
+    font-family: var(--font-label);
+    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
   }
 
   .issue h3 {
     font-family: var(--font-display);
     font-size: 1.25rem;
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.6;
     overflow-wrap: anywhere;
   }
 
   .issue p {
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: 1rem;
     margin-top: 7px;
     line-height: 1.9;
   }
@@ -549,7 +549,7 @@ const books = await Promise.all(
 
     .signature {
       align-self: center;
-      font-size: 0.75rem;
+      font-size: 0.875rem;
       gap: 6px;
     }
 
@@ -560,7 +560,7 @@ const books = await Promise.all(
     }
 
     .intro {
-      font-size: 0.92rem;
+      font-size: 1.0625rem;
       line-height: 2;
     }
 
@@ -597,7 +597,7 @@ const books = await Promise.all(
     .issue header .text-link {
       flex-shrink: 0;
       gap: 4px;
-      font-size: 0.72rem;
+      font-size: 0.875rem;
     }
 
     .entry {
@@ -607,7 +607,7 @@ const books = await Promise.all(
     }
 
     .entry time {
-      font-size: 0.7rem;
+      font-size: 0.875rem;
     }
 
     .excerpt {
@@ -620,11 +620,11 @@ const books = await Promise.all(
     }
 
     .issue h3 {
-      font-size: 1.12rem;
+      font-size: 1.25rem;
     }
 
     .issue p {
-      font-size: 0.83rem;
+      font-size: 1rem;
       margin-top: 6px;
     }
 

@@ -4,10 +4,11 @@ import sitemap from "@astrojs/sitemap";
 import markdownHeadings from "./scripts/markdown-headings.mjs";
 import { satteri } from "@astrojs/markdown-satteri";
 import { codeBlocks } from "./scripts/code-blocks.mjs";
+import handwritingFonts from "./scripts/handwriting-fonts.mjs";
 export default defineConfig({
   site: process.env.SITE_URL || "https://xiaolaji.site",
   trailingSlash: "always",
-  integrations: [sitemap()],
+  integrations: [sitemap(), handwritingFonts()],
   markdown: {
     processor: satteri({ mdastPlugins: [markdownHeadings] }),
     shikiConfig: {

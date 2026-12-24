@@ -77,3 +77,11 @@ test("拒绝子事项超出父事项日期及循环引用", () => {
     ),
   );
 });
+
+test("未来计划包含在显示范围内，不受今天的位置截断", () => {
+  const { branches, range } = layoutLearning(
+    [item("active", "2026-01-01"), item("future", "2030-01-01", null, null, "planned")],
+    "2026-12-24",
+  );
+  assert.ok(range.endX >= branches.find(({ id }) => id === "future").forkX);
+});

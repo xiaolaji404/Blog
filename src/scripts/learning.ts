@@ -1,25 +1,60 @@
-let cleanup: (() => void) | undefined;
-let setupId = 0;
+import { navigate } from "astro:transitions/client";
 
-async function setupLearning() {
-  const currentSetup = ++setupId;
-  cleanup?.();
-  const host = document.querySelector<HTMLElement>("[data-scene]");
-  if (!host) return;
-  try {
-    const { createLearningScene } = await import("./learning-scene");
-    if (!host.isConnected || currentSetup !== setupId) return;
-    cleanup = createLearningScene(host, JSON.parse(host.dataset.branches || "[]"));
-    host.dataset.ready = "true";
-  } catch (error) {
-    console.error("学习路线场景初始化失败", error);
-    host.dataset.fallback = "true";
-  }
+let controller: AbortController | undefined;
+
+function setupLearning() {
+  controller?.abort();
+  controller = new AbortController();
+  const { signal } = controller;
+  const root = document.querySelector<HTMLElement>("[data-learning]");
+  if (!root) return;
+  const revealNote = (hash: string, focus = false) => {
+    let id: string;
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      return;
+    }
+    const note = document.getElementById(id);
+    if (!(note instanceof HTMLDetailsElement) || !root.contains(note)) return;
+    note.open = true;
+    if (focus) note.querySelector("summary")?.focus({ preventScroll: true });
+    return note;
+  };
+  root.addEventListener(
+    "click",
+    async (event) => {
+      const link = (event.target as Element).closest("[data-note-link]");
+      if (
+        link &&
+        !event.defaultPrevented &&
+        !(event as MouseEvent).metaKey &&
+        !(event as MouseEvent).ctrlKey &&
+        !(event as MouseEvent).shiftKey &&
+        !(event as MouseEvent).altKey
+      ) {
+        const href = link.getAttribute("href");
+        if (!href) return;
+        const hash = new URL(href, location.href).hash;
+        const note = revealNote(hash);
+        if (!note) return;
+        event.preventDefault();
+        await navigate(hash);
+        if (signal.aborted) return;
+        note.scrollIntoView({
+          block: "start",
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        });
+        revealNote(hash, true);
+      }
+    },
+    { signal },
+  );
+  window.addEventListener("hashchange", () => revealNote(location.hash), {
+    signal,
+  });
+  revealNote(location.hash);
 }
 
 document.addEventListener("astro:page-load", setupLearning);
-document.addEventListener("astro:before-swap", () => {
-  setupId++;
-  cleanup?.();
-  cleanup = undefined;
-});
+document.addEventListener("astro:before-swap", () => controller?.abort());

@@ -9,7 +9,6 @@ export type LearningItem = {
   end: string | null;
 };
 
-export type Point = { x: number; y: number; z: number };
 export type BranchData = LearningItem & {
   forkX: number;
   endX: number;
@@ -97,7 +96,11 @@ export function layoutLearning(items: LearningItem[], today: string) {
 
   const lane = new Map<string, { y: number; side: number }>();
   const finishOf = (item: LearningItem) =>
-    item.status === "planned" ? dayNumber(item.start) + 1 : dayNumber(item.end || today);
+    item.status === "planned"
+      ? dayNumber(item.start) + 1
+      : item.end
+        ? dayNumber(item.end)
+        : Math.max(dayNumber(item.start) + 1, currentDay);
   const overlap = (a: LearningItem, b: LearningItem) =>
     dayNumber(a.start) < finishOf(b) && dayNumber(b.start) < finishOf(a);
   const interleaved = (a: LearningItem, b: LearningItem) => {
@@ -152,7 +155,10 @@ export function layoutLearning(items: LearningItem[], today: string) {
   }
 
   const firstDay = Math.min(currentDay, ...items.map((item) => dayNumber(item.start)));
-  const lastDay = Math.max(currentDay, ...items.map((item) => dayNumber(item.end || item.start)));
+  const lastDay = Math.max(
+    currentDay,
+    ...items.map((item) => (item.status === "planned" ? dayNumber(item.start) : finishOf(item))),
+  );
   const scale = 24 / Math.max(120, lastDay - firstDay);
   const x = (day: number) => -10 + (day - firstDay) * scale;
   const branches: BranchData[] = [...items]
@@ -180,7 +186,7 @@ export function layoutLearning(items: LearningItem[], today: string) {
   const month = new Date(firstDay * DAY);
   month.setUTCDate(1);
   month.setUTCMonth(Math.ceil(month.getUTCMonth() / 3) * 3);
-  while (month.getTime() / DAY <= currentDay) {
+  while (month.getTime() / DAY <= lastDay) {
     const day = month.getTime() / DAY;
     if (day >= firstDay) {
       ticks.push({
@@ -194,6 +200,6 @@ export function layoutLearning(items: LearningItem[], today: string) {
   return {
     branches,
     ticks,
-    range: { startX: x(firstDay) - 1.5, endX: x(currentDay), maxY },
+    range: { startX: x(firstDay) - 1.5, endX: x(lastDay), maxY },
   };
 }

@@ -1,5 +1,4 @@
 import { setupToc } from "./toc";
-import { setupHover } from "./hover";
 import { setupCodeBlocks } from "./code-blocks";
 
 type Theme = "light" | "dark";
@@ -89,7 +88,6 @@ function setup() {
   );
   setupCodeBlocks(pageController.signal);
   setupToc(pageController.signal);
-  setupHover(pageController.signal);
   const dialog = document.querySelector<HTMLDialogElement>("#image-preview");
   const preview = dialog?.querySelector("img");
   let previousFocus: HTMLElement | null = null;

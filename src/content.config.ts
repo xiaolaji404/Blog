@@ -25,7 +25,6 @@ const posts = defineCollection({
         pubDatetime: z.coerce.date(),
         modDatetime: z.coerce.date().optional(),
         draft: z.boolean().default(false),
-        featured: z.boolean().default(false),
         type: z.enum(["original", "translation", "interpretation"]).default("original"),
         tags: z.array(z.string()).default([]),
         source: source.optional(),

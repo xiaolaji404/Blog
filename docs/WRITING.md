@@ -19,7 +19,6 @@ draft: false
 - `slug` 决定固定地址 `/posts/incident-notes/`，发布后保持不变。
 - `type` 可选 `original`（原创）、`translation`（译文）、`interpretation`（解读）。
 - `modDatetime` 可选，记录内容更新时间；时间建议写明 `+08:00`。
-- `featured: true` 可指定首页重点文章，未指定时使用最近文章。
 - `ogImage` 可选，覆盖默认分享封面。
 
 ## 代码块

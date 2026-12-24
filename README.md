@@ -38,7 +38,7 @@ pnpm run verify
 
 ## 维护学习路线
 
-`/learning/` 展示学习规划。每个学习项在 `src/content/learning/` 下使用一个 Markdown 文件，正文可写目标、实践笔记和资料链接。初始内容均为示例，请替换为自己的实际进度。
+`/learning/` 用二维 SVG 展示手绘分支图，下方是可以展开阅读的学习手记。地图与正文都在构建时生成，无需 WebGL；关闭 JavaScript 后仍可浏览地图、展开笔记。手机上可左右滑动地图，或直接阅读下方目录。每个学习项在 `src/content/learning/` 下使用一个 Markdown 文件，正文可写目标、实践笔记和资料链接。初始内容均为示例，请替换为自己的实际进度。
 
 ```yaml
 ---
@@ -57,19 +57,21 @@ draft: false
 ---
 ```
 
-每个文件对应一条分支。`summary` 是必填的一句话简介，悬停在曲线上或用键盘聚焦节点时显示。点击曲线或节点可打开完整详情，包括状态、日期、简记（`note`）和下一步（`next`）；再次点击或按 Esc 可关闭。用 `focus` 写最近研究的具体问题，关注中和探索中的分支会在末端显示这句话，省略时显示标题。
+每个文件对应一条分支，地图始终显示标题与状态。`summary` 是必填的一句话简介，也显示在手记目录中。点击曲线、圆点或标题可跳转并展开对应手记，阅读完整 Markdown 正文、日期、简记（`note`）和下一步（`next`）；也可直接点击目录展开或收起。用 `focus` 写最近研究的具体问题，首个关注中或探索中的事项会展示在页首的“最近在琢磨”区域。
 
 `topic` 用于组织主题，子分支用 `parent` 引用父节点的文件标识，例如 `parent: observability`。必填的 `start` 和可选的 `end` 使用带引号的日期。横向位置由日期决定；子事项必须在父事项开始后分叉，若父事项已有结束日期，子事项不能晚于父事项结束。节点可独立更新，`draft: true` 可隐藏尚未发布的记录。公开节点的父节点也应公开。
 
-`watching` 为关注中，`in-progress` 为探索中，`paused` 为暂停。未填写 `end` 的进行中分支会在浏览器中延伸至当天；`planned` 只在计划日期显示节点，不绘制分支。事项结束时填入 `end`，曲线会回到其父线；根事项回到主线。`settling` 表示完成待整理，笔记整理完后可改为 `completed`。`frozen` 表示停止关注，填写 `end` 后同样回归父线。
+`watching` 为关注中，`in-progress` 为探索中，`paused` 为暂停。未填写 `end` 的分支延伸至网站构建日，图上会标注“记录至”的日期；重新构建会更新时间范围。`planned` 用虚线和空心节点标记，未来计划也会完整纳入地图范围。事项结束时填入 `end`，曲线会回到其父线；根事项回到主线。`settling` 表示完成待整理，笔记整理完后可改为 `completed`。`frozen` 表示停止关注，填写 `end` 后同样回归父线。
 
 ## 个人信息配置
 
 - `src/config.ts`：姓名、简介与社交链接。
 - `src/pages/about.astro`：关于页面正文。
 - `public/avatar.svg`：首页与关于页使用的矢量头像，原图保存在 `public/avatar.png`。
-- `src/styles/global.css`：统一的配色、排版、布局与响应式样式。
+- `src/styles/global.css`：共享样式入口；配色在 `tokens.css`，站点外框在 `shell.css`，正文排版在 `reading.css`，其余按页面用途拆分。学习页样式单独位于 `learning.css`。
 - `public/share.png`：分享封面，SVG 源文件为 `public/share.svg`。
+
+全站使用本地提供的「霞鹜文楷」保持手写风格，正文使用常规字重，标题与辅助标注使用中等字重；代码保留等宽字体。`scripts/handwriting-fonts.mjs` 会在 Astro 启动和构建时根据 `src/` 中的文字生成 WOFF2 子集，新文章的字也会自动加入。生成文件位于 `.astro/handwriting/`，无需提交；字体的 OFL 许可随站点发布于 `public/fonts/OFL.txt`。字号入口为 `tokens.css` 的 `--text-body` 与 `--text-small`。
 
 默认站点域名为 `https://xiaolaji.site`；部署到其他域名时，设置环境变量 `SITE_URL`，或修改 `astro.config.mjs`。当前未配置线上部署。
 
@@ -77,7 +79,7 @@ draft: false
 
 `pnpm run build` 执行内容校验、Astro 类型检查、静态构建和中文 Pagefind 索引。输出目录为 `dist/`，可部署到静态托管平台。
 
-`pnpm run verify` 还会检查格式、回归测试，以及生成页面的站内链接、图片和主标题。
+`pnpm run verify` 还会检查格式、回归测试，以及生成页面的根路径与相对链接、图片、页内和跨页锚点及主标题。
 
 ## EdgeOne Pages 部署
 

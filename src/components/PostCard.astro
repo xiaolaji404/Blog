@@ -3,11 +3,11 @@ import type { CollectionEntry } from "astro:content";
 import { typeLabels } from "@/config";
 import { formatDate, postURL } from "@/lib/content";
 import Icon from "./Icon.astro";
-type Props = { post: CollectionEntry<"posts">; featured?: boolean; heading?: "h2" | "h3" };
-const { post, featured = false, heading: Heading = "h3" } = Astro.props;
+type Props = { post: CollectionEntry<"posts">; heading?: "h2" | "h3" };
+const { post, heading: Heading = "h3" } = Astro.props;
 ---
 
-<article class:list={["post-card", { featured }]}>
+<article class="post-card">
   <div class="post-meta">
     <time datetime={post.data.pubDatetime.toISOString()}>{formatDate(post.data.pubDatetime)}</time>
     <span class="meta-dot">·</span>
@@ -22,15 +22,9 @@ const { post, featured = false, heading: Heading = "h3" } = Astro.props;
     </a>
   </Heading>
   <p>{post.data.description}</p>
-  {featured ? (
-    <a class="text-link" href={postURL(post.id)}>
-      阅读全文 <Icon name="arrow" size={16} />
-    </a>
-  ) : (
-    <div class="post-tags">
-      {post.data.tags.slice(0, 3).map((tag) => (
-        <span>#{tag}</span>
-      ))}
-    </div>
-  )}
+  <div class="post-tags">
+    {post.data.tags.slice(0, 3).map((tag) => (
+      <span>#{tag}</span>
+    ))}
+  </div>
 </article>
