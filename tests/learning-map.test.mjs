@@ -48,3 +48,22 @@ test("归档子事项连接父分支，保留明确的标题、顺序和状态",
   assert.equal(child.active, false);
   assert.ok(child.path.includes("C"));
 });
+
+test("同一主线的编号遵循内容顺序，不被分支的时间和深度打散", () => {
+  const map = createLearningMap(
+    [
+      item("parent", "2026-12-21"),
+      item("child", "2026-12-23", "in-progress", null, "parent"),
+      item("project", "2026-12-25"),
+    ],
+    "2026-12-25",
+  );
+  const byId = new Map(map.paths.map((branch) => [branch.id, branch]));
+  assert.equal(byId.get("parent").number, "01");
+  assert.equal(byId.get("child").number, "02");
+  assert.equal(byId.get("project").number, "03");
+  assert.deepEqual(
+    map.paths.map(({ id }) => id),
+    ["parent", "project", "child"],
+  );
+});

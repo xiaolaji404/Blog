@@ -15,6 +15,9 @@ export const noteID = (id: string) => `learning-note-${id}`;
 /** Build an ordinary SVG at build time; every branch remains a native link. */
 export function createLearningMap(items: LearningItem[], date: string) {
   const { branches, ticks, range } = layoutLearning(items, date);
+  const numbers = new Map(
+    items.map((item, index) => [item.id, String(index + 1).padStart(2, "0")]),
+  );
   const width = 1120;
   const top = Math.max(1.4, ...branches.map((branch) => branch.laneY));
   const bottom = Math.min(-1.4, ...branches.map((branch) => branch.laneY));
@@ -24,7 +27,7 @@ export function createLearningMap(items: LearningItem[], date: string) {
   const axisY = y(0);
   const curves = new Map<string, (position: number) => number>();
   const smooth = (time: number) => time * time * (3 - 2 * time);
-  const paths = branches.map((branch, index) => {
+  const paths = branches.map((branch) => {
     const startX = x(branch.forkX);
     const endX = x(branch.endX);
     const laneY = y(branch.laneY);
@@ -61,7 +64,7 @@ export function createLearningMap(items: LearningItem[], date: string) {
         : Math.max(startX + bend, endX - 14);
     return {
       ...branch,
-      number: String(index + 1).padStart(2, "0"),
+      number: numbers.get(branch.id)!,
       path,
       anchorX,
       anchorY: yAt(anchorX),

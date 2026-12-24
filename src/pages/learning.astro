@@ -28,39 +28,59 @@ const map = createLearningMap(
   date,
 );
 const byId = new Map(items.map((item) => [item.id, item]));
+const byBranchId = new Map(map.paths.map((branch) => [branch.id, branch]));
 const notes = await Promise.all(
-  map.paths.map(async (branch) => ({
-    branch,
-    entry: byId.get(branch.id)!,
-    ...(await render(byId.get(branch.id)!)),
+  items.map(async (entry) => ({
+    branch: byBranchId.get(entry.id)!,
+    entry,
+    ...(await render(entry)),
   })),
 );
 const active = items.filter(({ data }) => ["watching", "in-progress"].includes(data.status));
 const current = active[0];
 const archived = items.filter(({ data }) => data.status === "completed").length;
-const cleanTitle = (title: string) => title.replace(/（示例）$/, "");
+const planned = items.filter(({ data }) => data.status === "planned").length;
+const startLabel = (status: string, dateKind: string) =>
+  dateKind === "recorded"
+    ? status === "planned"
+      ? "纳入计划"
+      : "开始记录"
+    : status === "planned"
+      ? "计划开始"
+      : "开始";
 const dateLabel = (value: string) => value.replaceAll("-", ".");
 ---
 
-<Base title="学习与探索" description="一张手绘学习地图，记录正在探索的问题、实践笔记与下一步。">
+<Base
+  title="学习与探索"
+  description="记录 GPU 运维、HAMi 虚拟化、监控、模型推理与训练调度的学习路线，以及运维平台、探测平台和微信小程序的开发实践。"
+>
   <main id="main-content" class="container learning-page" data-learning>
     <header class="learning-heading">
       <div>
-        <p class="eyebrow">LEARNING JOURNAL / 学习手记</p>
+        <p class="eyebrow">LEARNING & BUILDING / 学习与实践</p>
         <h1>
           学习与<span>探索。</span>
         </h1>
-        <p class="learning-intro">从一个问题出发，把实践、停顿和新的发现，留在同一张纸上。</p>
+        <p class="learning-intro">
+          从 GPU
+          运维出发，逐步探索虚拟化、监控、模型推理与训练调度；也在运维平台、探测平台和微信小程序中持续实践。
+        </p>
         <div class="learning-counts">
           <span>
-            <strong>{String(items.length).padStart(2, "0")}</strong> 条学习记录
+            <strong>{String(items.length).padStart(2, "0")}</strong> 条学习与实践
           </span>
           <span>
             <strong>{String(active.length).padStart(2, "0")}</strong> 条正在探索
           </span>
           <span>
-            <strong>{String(archived).padStart(2, "0")}</strong> 条已归档
+            <strong>{String(planned).padStart(2, "0")}</strong> 条后续计划
           </span>
+          {archived > 0 && (
+            <span>
+              <strong>{String(archived).padStart(2, "0")}</strong> 条已归档
+            </span>
+          )}
         </div>
       </div>
       {current && (
@@ -69,7 +89,7 @@ const dateLabel = (value: string) => value.replaceAll("-", ".");
             <Icon name="spark" size={19} /> 最近在琢磨
           </span>
           <a href={`#${encodeURIComponent(noteID(current.id))}`} data-note-link>
-            {current.data.focus || cleanTitle(current.data.title)}
+            {current.data.focus || current.data.title}
             <Icon name="diagonal" size={18} />
           </a>
           <p>{current.data.note || current.data.summary}</p>
@@ -111,7 +131,7 @@ const dateLabel = (value: string) => value.replaceAll("-", ".");
             >
               <title id="map-svg-title">学习与探索的时间分支图</title>
               <desc id="map-svg-description">
-                横轴表示时间，曲线表示学习事项的分叉与归档。所有学习记录也可在下方手记中阅读。
+                横轴表示学习开始、计划开始或纳入记录的时间，曲线表示事项的分叉与归档。每条记录的日期含义可在下方手记中查看。
               </desc>
               {map.ticks.map((tick) => (
                 <g class="map-tick">
@@ -138,7 +158,7 @@ const dateLabel = (value: string) => value.replaceAll("-", ".");
                   class="map-branch"
                   data-status={branch.status}
                   data-note-link
-                  aria-label={`${cleanTitle(branch.title)}，${statusLabels[branch.status]}，阅读手记`}
+                  aria-label={`${branch.title}，${statusLabels[branch.status]}，阅读手记`}
                 >
                   <title>{branch.summary}</title>
                   <path class="branch-hit" d={branch.path} />
@@ -159,7 +179,7 @@ const dateLabel = (value: string) => value.replaceAll("-", ".");
                     y={branch.anchorY - 29}
                     text-anchor={branch.textAnchor}
                   >
-                    {branch.number} · {cleanTitle(branch.title)}
+                    {branch.number} · {branch.title}
                   </text>
                   <text
                     class="branch-caption"
@@ -209,7 +229,7 @@ const dateLabel = (value: string) => value.replaceAll("-", ".");
                   <span class="note-number">{branch.number}</span>
                   <span class="note-overview">
                     <span class="note-topic">{data.topic || data.stage}</span>
-                    <span class="note-title">{cleanTitle(data.title)}</span>
+                    <span class="note-title">{data.title}</span>
                     <span class="note-summary">{data.summary}</span>
                   </span>
                   <span class="note-state">{statusLabels[data.status]}</span>
@@ -220,7 +240,7 @@ const dateLabel = (value: string) => value.replaceAll("-", ".");
                 <div class="note-content">
                   <dl class="note-dates">
                     <div>
-                      <dt>开始</dt>
+                      <dt>{startLabel(data.status, data.dateKind)}</dt>
                       <dd>
                         <time datetime={data.start}>{dateLabel(data.start)}</time>
                       </dd>
@@ -238,7 +258,7 @@ const dateLabel = (value: string) => value.replaceAll("-", ".");
                         <dt>沿自</dt>
                         <dd>
                           <a href={`#${encodeURIComponent(noteID(data.parent))}`} data-note-link>
-                            {cleanTitle(byId.get(data.parent)!.data.title)}
+                            {byId.get(data.parent)!.data.title}
                           </a>
                         </dd>
                       </div>

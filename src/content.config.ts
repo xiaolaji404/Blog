@@ -85,6 +85,7 @@ const learning = defineCollection({
     focus: z.string().trim().min(1).optional(),
     note: z.string().trim().min(1).optional(),
     parent: z.string().optional(),
+    dateKind: z.enum(["started", "recorded"]).default("started"),
     start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     end: z
       .string()
