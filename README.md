@@ -51,6 +51,24 @@ pnpm run preview     # 预览构建结果
 - `public/`：头像、分享封面和其他静态资源
 - `scripts/`：新建文章、构建检查等脚本
 
+## 评论
+
+文章和图书章节底部使用 [Giscus](https://giscus.app/zh-CN)，留言保存在本仓库的 GitHub Discussions。评论区沿用站点的手写字体、纸张配色和亮暗主题，在滚动接近时加载。
+
+首次启用：
+
+1. 在仓库的 Settings → General → Features 中开启 Discussions。
+2. [安装 Giscus GitHub App](https://github.com/apps/giscus)，选择 **Only select repositories**，只授权 `xiaolaji404/Blog`。
+3. `src/config.ts` 已填入本仓库 `Announcements` 公告分类的 ID。复制为其他博客时，从 [Giscus 配置页](https://giscus.app/zh-CN)更新仓库和分类 ID；也可留空 `comments.categoryId`，由评论区自动查询指定分类。使用其他分类时同时修改 `comments.category`。
+
+`comments.enabled` 可整体关闭评论。草稿不加载评论；每篇文章、每个章节按规范化路径严格匹配各自的讨论。重命名内容目录后，请迁移对应讨论，避免已有留言与新路径失联。
+
+自定义主题由 `/giscus/light.css`、`/giscus/dark.css` 提供，构建时共享 `src/styles/tokens.css` 和站点字体。静态托管需为 `/giscus/*`、`/_astro/*` 的公开样式和字体返回 `Access-Control-Allow-Origin: *`；仓库提供 `edgeone.json` 和 `public/_headers`，其他平台请配置等效响应头。预览部署如使用不同域名，请设置 `SITE_URL` 为该域名，确保主题引用的字体可访问。
+
+本地开发通过 Giscus 消息接口传入内联主题和字体，避免 HTTPS iframe 加载 HTTP localhost 资源。该预览模块不会进入正式构建。
+
+部署后验证：打开一篇文章并滚动到底部，确认出现 GitHub 登录入口；切换亮暗主题，检查留言框同步变色；进入另一篇文章后确认讨论独立。无需为了测试发布留言，首次真实留言时 Giscus 会创建对应讨论。
+
 ## Git 工作流
 
 日常写作和开发提交到 `dev` 分支；确认内容和构建结果无误后，再将 `dev` 合并到 `main`，由 `main` 作为线上站点版本。

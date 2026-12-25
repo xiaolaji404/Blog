@@ -1,0 +1,49 @@
+---
+import { comments } from "@/config";
+import { discussionTerm } from "@/lib/giscus";
+import "@/styles/comments.css";
+
+const term = discussionTerm(Astro.url.pathname);
+const discussionURL = `https://github.com/${comments.repo}/discussions`;
+---
+
+{comments.enabled && (
+  <section
+    id="comments"
+    class="comments-section"
+    aria-labelledby="comments-title"
+    data-pagefind-ignore
+    data-comments
+    data-repo={comments.repo}
+    data-repo-id={comments.repoId}
+    data-category={comments.category}
+    data-category-id={comments.categoryId}
+    data-term={term}
+  >
+    <header class="comments-heading">
+      <div>
+        <p class="eyebrow">读到这里，聊几句</p>
+        <h2 id="comments-title">纸边留言</h2>
+      </div>
+      <a href={discussionURL} target="_blank" rel="noopener noreferrer">
+        在 GitHub 交流 ↗
+      </a>
+    </header>
+    <p class="comments-intro">问题、补充，或是读到这里的想法，都欢迎写在这里。</p>
+    <div class="comments-content" aria-busy="false">
+      <div class="giscus" />
+      <p class="comments-status" role="status" aria-live="polite">
+        正在翻开留言页…
+      </p>
+      <button class="text-link comments-retry" type="button" hidden>
+        重新加载 ↻
+      </button>
+    </div>
+    <p class="comments-note">使用 GitHub 账号登录后即可留言，评论与 GitHub Discussions 同步。</p>
+    <noscript>
+      <p class="comments-noscript">
+        开启 JavaScript 即可查看留言，也可以<a href={discussionURL}>前往 GitHub 交流 ↗</a>。
+      </p>
+    </noscript>
+  </section>
+)}

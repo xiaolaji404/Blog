@@ -1,0 +1,12 @@
+{
+  "headers": [
+    {
+      "source": "/giscus/*",
+      "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
+    },
+    {
+      "source": "/_astro/*",
+      "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
+    }
+  ]
+}

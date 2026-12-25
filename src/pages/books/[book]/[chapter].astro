@@ -3,6 +3,7 @@ import { render, type CollectionEntry } from "astro:content";
 import Base from "@/layouts/BaseLayout.astro";
 import Toc from "@/components/TableOfContents.astro";
 import BookChapterNav from "@/components/BookChapterNav.astro";
+import Comments from "@/components/Comments.astro";
 import { getBooks, getChapters, bookURL, chapterURL } from "@/lib/content";
 export async function getStaticPaths() {
   const paths = [];
@@ -58,6 +59,7 @@ const { Content, headings } = await render(chapter);
           </a>
         )}
       </nav>
+      {!book.data.draft && !chapter.data.draft && <Comments />}
     </div>
     <Toc {headings} />
   </main>

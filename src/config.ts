@@ -16,3 +16,11 @@ export const site = {
   ],
 };
 export const typeLabels = { original: "原创", translation: "译文", interpretation: "解读" };
+
+export const comments = {
+  enabled: true,
+  repo: "xiaolaji404/Blog",
+  repoId: "R_kgDOWcrM3g",
+  category: "Announcements",
+  categoryId: "DIC_kwDOWcrM3s4DOUvz",
+};

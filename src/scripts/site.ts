@@ -1,5 +1,6 @@
 import { setupToc } from "./toc";
 import { setupCodeBlocks } from "./code-blocks";
+import { setupComments } from "./comments";
 
 type Theme = "light" | "dark";
 const media = matchMedia("(prefers-color-scheme: dark)");
@@ -29,6 +30,7 @@ function setup() {
   pageController = new AbortController();
   const options = { signal: pageController.signal };
   applyTheme();
+  setupComments(pageController.signal);
   document.querySelector("#theme-toggle")?.addEventListener(
     "click",
     () => {

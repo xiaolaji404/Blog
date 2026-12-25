@@ -418,13 +418,22 @@ const books = await Promise.all(
   }
 
   .volume {
+    --volume-bg: var(--card);
+    --volume-spine: var(--sketch-border);
+    --volume-shadow: rgb(var(--shadow-color) / 10%);
     position: relative;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    background: var(--secondary-soft);
+    background: var(--volume-bg);
     padding: 28px;
     border: 1.5px solid var(--sketch-border);
-    border-inline-start: 4px solid var(--secondary);
-    box-shadow: 4px 5px 0 color-mix(in srgb, var(--secondary) 13%, transparent);
+    border-inline-start: 4px solid var(--volume-spine);
+    box-shadow: 4px 5px 0 var(--volume-shadow);
+  }
+
+  :global(:root[data-theme="dark"]) .volume {
+    --volume-bg: var(--secondary-soft);
+    --volume-spine: var(--secondary);
+    --volume-shadow: color-mix(in srgb, var(--secondary) 13%, transparent);
   }
 
   .volume::after {
