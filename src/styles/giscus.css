@@ -1,0 +1,143 @@
+/* This stylesheet runs inside giscus' iframe and shares the site's design tokens. */
+body,
+.gsc-main {
+  background: transparent;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+main {
+  --color-fg-default: var(--text);
+  --color-fg-muted: var(--muted);
+  --color-fg-subtle: var(--muted);
+  --color-canvas-default: var(--card);
+  --color-canvas-overlay: var(--card);
+  --color-canvas-inset: var(--bg);
+  --color-canvas-subtle: var(--surface);
+  --color-border-default: var(--line);
+  --color-border-muted: var(--line);
+  --color-neutral-muted: var(--surface);
+  --color-accent-fg: var(--accent);
+  --color-accent-emphasis: var(--button-bg);
+  --color-accent-muted: var(--sketch-border);
+  --color-accent-subtle: var(--accent-soft);
+  --color-success-fg: var(--secondary);
+  --color-attention-fg: var(--accent);
+  --color-attention-muted: var(--highlight);
+  --color-attention-subtle: var(--accent-soft);
+  --color-danger-fg: var(--accent);
+  --color-danger-muted: var(--accent-deep);
+  --color-danger-subtle: var(--accent-soft);
+  --color-btn-text: var(--text);
+  --color-btn-bg: var(--surface);
+  --color-btn-border: var(--sketch-border);
+  --color-btn-shadow: 0 0 transparent;
+  --color-btn-inset-shadow: 0 0 transparent;
+  --color-btn-hover-bg: var(--accent-soft);
+  --color-btn-hover-border: var(--accent);
+  --color-btn-active-bg: var(--accent-soft);
+  --color-btn-active-border: var(--accent);
+  --color-btn-selected-bg: var(--accent-soft);
+  --color-btn-primary-text: var(--button-text);
+  --color-btn-primary-bg: var(--button-bg);
+  --color-btn-primary-border: var(--button-bg);
+  --color-btn-primary-shadow: 0 0 transparent;
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-hover-bg: var(--button-hover);
+  --color-btn-primary-hover-border: var(--button-hover);
+  --color-btn-primary-selected-bg: var(--button-hover);
+  --color-btn-primary-selected-shadow: 0 0 transparent;
+  --color-btn-primary-disabled-text: var(--muted);
+  --color-btn-primary-disabled-bg: var(--surface);
+  --color-btn-primary-disabled-border: var(--line);
+  --color-action-list-item-default-hover-bg: var(--accent-soft);
+  --color-segmented-control-bg: var(--surface);
+  --color-segmented-control-button-bg: var(--card);
+  --color-segmented-control-button-selected-border: var(--sketch-border);
+  --color-primer-shadow-inset: 0 0 transparent;
+  --color-scale-gray-7: var(--surface);
+  --color-scale-blue-8: var(--accent-soft);
+  --color-social-reaction-bg-hover: var(--surface);
+  --color-social-reaction-bg-reacted-hover: var(--accent-soft);
+  --color-prettylights-syntax-comment: var(--muted);
+  --color-prettylights-syntax-constant: var(--secondary);
+  --color-prettylights-syntax-entity: var(--accent);
+  --color-prettylights-syntax-storage-modifier-import: var(--text);
+  --color-prettylights-syntax-entity-tag: var(--secondary);
+  --color-prettylights-syntax-keyword: var(--accent);
+  --color-prettylights-syntax-string: var(--secondary);
+  --color-prettylights-syntax-variable: var(--accent);
+  --color-prettylights-syntax-brackethighlighter-unmatched: var(--accent);
+  --color-prettylights-syntax-invalid-illegal-text: var(--button-text);
+  --color-prettylights-syntax-invalid-illegal-bg: var(--accent-deep);
+  --color-prettylights-syntax-carriage-return-text: var(--button-text);
+  --color-prettylights-syntax-carriage-return-bg: var(--accent-deep);
+  --color-prettylights-syntax-string-regexp: var(--secondary);
+  --color-prettylights-syntax-markup-list: var(--accent);
+  --color-prettylights-syntax-markup-heading: var(--text);
+  --color-prettylights-syntax-markup-italic: var(--text);
+  --color-prettylights-syntax-markup-bold: var(--text);
+  --color-prettylights-syntax-markup-deleted-text: var(--accent);
+  --color-prettylights-syntax-markup-deleted-bg: var(--accent-soft);
+  --color-prettylights-syntax-markup-inserted-text: var(--secondary);
+  --color-prettylights-syntax-markup-inserted-bg: var(--secondary-soft);
+  --color-prettylights-syntax-markup-changed-text: var(--accent);
+  --color-prettylights-syntax-markup-changed-bg: var(--accent-soft);
+  --color-prettylights-syntax-markup-ignored-text: var(--muted);
+  --color-prettylights-syntax-markup-ignored-bg: var(--surface);
+  --color-prettylights-syntax-meta-diff-range: var(--secondary);
+  --color-prettylights-syntax-brackethighlighter-angle: var(--muted);
+  --color-prettylights-syntax-sublimelinter-gutter-mark: var(--line);
+  --color-prettylights-syntax-constant-other-reference-link: var(--accent);
+}
+
+.gsc-comment-box-main,
+.gsc-comment {
+  border-color: var(--sketch-border);
+  border-radius: var(--radius-sketch);
+  box-shadow: var(--shadow);
+}
+
+.gsc-comment-header,
+.gsc-comment-box-tabs {
+  background: var(--surface);
+}
+
+.gsc-comment-box-textarea,
+.gsc-comment-box-textarea-extras {
+  background: var(--card);
+}
+
+main button,
+main textarea,
+main input,
+.markdown {
+  font-family: var(--font);
+  font-size: 1rem;
+}
+
+.gsc-comment-box-textarea {
+  min-height: 128px;
+  line-height: 1.8;
+}
+
+main button,
+.gsc-reactions-button {
+  border-radius: var(--radius-note);
+}
+
+.markdown code,
+.markdown pre {
+  font-family: var(--font-mono);
+}
+
+main :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}

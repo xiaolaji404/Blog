@@ -1,0 +1,4 @@
+/giscus/*
+  Access-Control-Allow-Origin: *
+/_astro/*
+  Access-Control-Allow-Origin: *

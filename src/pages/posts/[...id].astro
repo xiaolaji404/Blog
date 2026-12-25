@@ -4,6 +4,7 @@ import Base from "@/layouts/BaseLayout.astro";
 import Toc from "@/components/TableOfContents.astro";
 import SourceInfo from "@/components/SourceInfo.astro";
 import Icon from "@/components/Icon.astro";
+import Comments from "@/components/Comments.astro";
 import { getPosts, postURL, formatDate } from "@/lib/content";
 import { site, typeLabels } from "@/config";
 export async function getStaticPaths() {
@@ -97,6 +98,7 @@ const image = typeof post.data.ogImage === "string" ? post.data.ogImage : post.d
             </a>
           )}
         </nav>
+        {!post.data.draft && <Comments />}
       </div>
       <Toc {headings} />
     </div>
