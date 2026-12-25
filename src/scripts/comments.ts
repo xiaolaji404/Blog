@@ -35,15 +35,29 @@ export function setupComments(signal: AbortSignal) {
   const retry = section.querySelector<HTMLButtonElement>(".comments-retry")!;
   let loading = false;
   let widget: import("giscus").GiscusWidget | undefined;
+  let previewTheme: ((theme: "light" | "dark", width: number) => string) | undefined;
+  let previewApplied = false;
   let timeout: ReturnType<typeof setTimeout> | undefined;
+  const currentTheme = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
   const themeURL = () => {
-    const theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-    return new URL(`/giscus/${theme}.css`, location.origin).href;
+    return new URL(`/giscus/${currentTheme()}.css`, location.origin).href;
   };
   const frame = () => widget?.iframeRef;
   const sendTheme = () => {
-    widget?.setAttribute("theme", themeURL());
+    const theme = previewTheme?.(currentTheme(), container.clientWidth) ?? themeURL();
+    widget?.setAttribute("theme", theme);
+    frame()?.contentWindow?.postMessage({ giscus: { setConfig: { theme } } }, origin);
   };
+  let previewWidth = 0;
+  const sizeObserver = import.meta.env.DEV
+    ? new ResizeObserver(() => {
+        if (container.clientWidth !== previewWidth) {
+          previewWidth = container.clientWidth;
+          if (previewTheme) sendTheme();
+        }
+      })
+    : undefined;
+  sizeObserver?.observe(container);
   const failed = () => {
     clearTimeout(timeout);
     loading = false;
@@ -54,6 +68,10 @@ export function setupComments(signal: AbortSignal) {
     container.hidden = true;
   };
   const ready = () => {
+    if (previewTheme && !previewApplied) {
+      previewApplied = true;
+      sendTheme();
+    }
     clearTimeout(timeout);
     loading = false;
     content.setAttribute("aria-busy", "false");
@@ -66,6 +84,7 @@ export function setupComments(signal: AbortSignal) {
   async function load() {
     if (signal.aborted || loading) return;
     loading = true;
+    previewApplied = false;
     content.setAttribute("aria-busy", "true");
     container.replaceChildren();
     container.hidden = false;
@@ -73,8 +92,13 @@ export function setupComments(signal: AbortSignal) {
     status.textContent = "正在翻开留言页…";
     retry.hidden = true;
     try {
-      const [config] = await Promise.all([configuration(section!), import("giscus")]);
+      const [config, , preview] = await Promise.all([
+        configuration(section!),
+        import("giscus"),
+        import.meta.env.DEV ? import("./comments-preview") : undefined,
+      ]);
       if (signal.aborted) return;
+      previewTheme = preview?.previewTheme;
       widget = document.createElement("giscus-widget");
       const attributes = {
         repo: section!.dataset.repo!,
@@ -87,7 +111,7 @@ export function setupComments(signal: AbortSignal) {
         reactionsenabled: "1",
         emitmetadata: "0",
         inputposition: "top",
-        theme: themeURL(),
+        theme: previewTheme ? currentTheme() : themeURL(),
         lang: "zh-CN",
         loading: "eager",
       };
@@ -96,6 +120,12 @@ export function setupComments(signal: AbortSignal) {
       }
       timeout = setTimeout(failed, 20000);
       container.append(widget);
+      await widget.updateComplete;
+      if (signal.aborted) return;
+      if (previewTheme) {
+        // Send inline preview CSS after load so it never enters the iframe URL.
+        frame()?.addEventListener("load", sendTheme, { signal, once: true });
+      }
     } catch {
       if (!signal.aborted) failed();
     }
@@ -136,6 +166,7 @@ export function setupComments(signal: AbortSignal) {
     "abort",
     () => {
       observer.disconnect();
+      sizeObserver?.disconnect();
       themeObserver.disconnect();
       clearTimeout(timeout);
       // Disconnecting the official component also removes its message listener.

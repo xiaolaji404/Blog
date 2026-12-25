@@ -22,6 +22,5 @@ export const comments = {
   repo: "xiaolaji404/Blog",
   repoId: "R_kgDOWcrM3g",
   category: "Announcements",
-  // Optional: copy data-category-id from giscus.app to skip category discovery.
-  categoryId: "",
+  categoryId: "DIC_kwDOWcrM3s4DOUvz",
 };
