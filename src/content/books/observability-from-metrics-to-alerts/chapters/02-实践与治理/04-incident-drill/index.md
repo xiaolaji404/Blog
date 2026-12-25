@@ -1,10 +1,7 @@
 ---
 title: "第四章：一次完整的故障演练"
 description: "用延迟上升的模拟故障串起发现、定位、修复和复盘。"
-book: observability-from-metrics-to-alerts
-slug: incident-drill
 order: 4
-sectionSlug: operations-and-practice
 draft: false
 ---
 

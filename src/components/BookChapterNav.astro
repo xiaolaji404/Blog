@@ -9,14 +9,14 @@ type Props = {
 const { book, chapters, current } = Astro.props;
 const sections = new Map<
   string,
-  { title: string; slug: string; order: number; chapters: CollectionEntry<"chapters">[] }
+  { title: string; id: string; order: number; chapters: CollectionEntry<"chapters">[] }
 >();
 for (const chapter of chapters) {
   const section = chapterSection(chapter);
-  const key = section.slug;
+  const key = section.id;
   const group = sections.get(key) ?? {
     title: section.title,
-    slug: section.slug,
+    id: section.id,
     order: chapter.data.order,
     chapters: [],
   };

@@ -22,11 +22,12 @@ pnpm run dev -- --background
 ## 发布博客
 
 ```sh
-pnpm run new -- "博客标题" --slug my-post
-pnpm run new -- "一份资料的翻译" --slug translated-notes --type translation
+pnpm run new -- "博客标题"
+pnpm run new -- "Docker 排障记录" --dir docker-notes
+pnpm run new -- "一份资料的翻译" --type translation
 ```
 
-编辑生成的 `src/content/posts/<slug>/index.md`，图片放在同一目录。预览满意后，将 `draft` 改为 `false`，执行：
+命令默认根据标题创建文章目录，也可以通过 `--dir` 指定目录名。编辑生成的 `src/content/posts/<文章目录>/index.md`，图片放在同一目录。网址自动使用文章所在目录名，例如 `docker-notes/index.md` 对应 `/posts/docker-notes/`，无需填写额外的链接字段。书籍与章节也按所在目录生成网址；重命名目录会改变对应网址，同一类内容的目录名应保持唯一（章节只需在同一本书内唯一）。预览满意后，将 `draft` 改为 `false`，执行：
 
 ```sh
 pnpm run verify

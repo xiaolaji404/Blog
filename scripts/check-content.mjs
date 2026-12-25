@@ -2,6 +2,7 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
+import { contentDirectory, chapterDirectoryId } from "../src/lib/content-paths.mjs";
 
 export async function inspectContent(root = "src/content") {
   const errors = [];
@@ -21,7 +22,9 @@ export async function inspectContent(root = "src/content") {
           /^[^_].*\.md$/.test(item.name) &&
           (collection === "posts" ||
             (collection === "books" && item.name === "book.md") ||
-            (collection === "chapters" && file.split(path.sep).includes("chapters")))
+            (collection === "chapters" &&
+              item.name === "index.md" &&
+              file.split(path.sep).includes("chapters")))
         ) {
           try {
             const text = await readFile(file, "utf8");
@@ -29,7 +32,10 @@ export async function inspectContent(root = "src/content") {
             if (!match) throw new Error("缺少文章头部信息。");
             const data = parse(match[1]);
             if (!data || typeof data !== "object") throw new Error("文章头部必须是键值信息。");
-            entries[collection].push({ file, data });
+            const relative = path.relative(roots[collection], file);
+            const id =
+              collection === "chapters" ? chapterDirectoryId(relative) : contentDirectory(relative);
+            entries[collection].push({ file, data, id });
           } catch (error) {
             errors.push(file + "：" + error.message);
           }
@@ -40,14 +46,9 @@ export async function inspectContent(root = "src/content") {
   }
   for (const collection of Object.keys(entries)) {
     const seen = new Set();
-    for (const { file, data } of entries[collection]) {
-      if (typeof data.slug !== "string" || !data.slug.trim()) {
-        errors.push(file + "：请填写固定 slug。");
-        continue;
-      }
-      const key = collection === "chapters" ? data.book + "/" + data.slug : data.slug;
-      if (seen.has(key)) errors.push(file + "：重复的固定链接「" + key + "」。");
-      seen.add(key);
+    for (const { file, data, id } of entries[collection]) {
+      if (seen.has(id)) errors.push(file + "：重复的目录链接「" + id + "」，请使用不同的目录名。");
+      seen.add(id);
       if (!data.draft) {
         if (
           /填写|__TITLE__|example\.com/.test(
@@ -64,11 +65,12 @@ export async function inspectContent(root = "src/content") {
       }
     }
   }
-  const books = new Map(entries.books.map((book) => [book.data.slug, book]));
+  const books = new Set(entries.books.map((book) => book.id));
   const chapterOrders = new Set();
-  for (const { file, data } of entries.chapters) {
-    if (!books.has(data.book)) errors.push(file + "：所属图书不存在「" + data.book + "」。");
-    const key = data.book + "/" + data.order;
+  for (const { file, data, id } of entries.chapters) {
+    const book = id.split("/")[0];
+    if (!books.has(book)) errors.push(file + "：所属图书不存在「" + book + "」，请添加 book.md。");
+    const key = book + "/" + data.order;
     if (chapterOrders.has(key)) errors.push(file + "：同一本书的章节顺序不能重复。");
     chapterOrders.add(key);
   }

@@ -1,5 +1,4 @@
 ---
-slug: 高并发系统的常见指标
 author: "星陨"
 pubDatetime: 2025-08-14T00:00:00+08:00
 timezone: Asia/Shanghai

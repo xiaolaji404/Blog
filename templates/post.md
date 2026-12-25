@@ -1,6 +1,5 @@
 ---
 title: __TITLE__
-slug: __SLUG__
 description: "填写文章摘要"
 pubDatetime: __DATE__
 type: __TYPE__

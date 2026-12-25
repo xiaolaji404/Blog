@@ -2,7 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import Base from "@/layouts/BaseLayout.astro";
 import BookChapterNav from "@/components/BookChapterNav.astro";
-import { chapterSection, getBooks, getChapters, chapterURL } from "@/lib/content";
+import { chapterSection, getBooks, getChapters, chapterURL, bookURL } from "@/lib/content";
 
 export async function getStaticPaths() {
   const paths = [];
@@ -10,9 +10,10 @@ export async function getStaticPaths() {
     const chapters = await getChapters(book.id);
     const sections = new Map<string, CollectionEntry<"chapters">[]>();
     for (const chapter of chapters) {
-      const list = sections.get(chapterSection(chapter).slug) ?? [];
+      const section = chapterSection(chapter).id;
+      const list = sections.get(section) ?? [];
       list.push(chapter);
-      sections.set(chapter.data.sectionSlug, list);
+      sections.set(section, list);
     }
     for (const [section, sectionChapters] of sections) {
       paths.push({
@@ -31,7 +32,7 @@ type Props = {
 };
 const { book, chapters, sectionChapters } = Astro.props;
 const section = chapterSection(sectionChapters[0]).title;
-const sectionSlug = chapterSection(sectionChapters[0]).slug;
+const sectionId = chapterSection(sectionChapters[0]).id;
 ---
 
 <Base
@@ -39,10 +40,10 @@ const sectionSlug = chapterSection(sectionChapters[0]).slug;
   description={`《${book.data.title}》的${section}。`}
 >
   <main id="main-content" class="container book-overview book-reading">
-    <BookChapterNav book={book} chapters={chapters} current={`section:${sectionSlug}`} />
+    <BookChapterNav book={book} chapters={chapters} current={`section:${sectionId}`} />
     <div class="chapter-body">
       <header class="chapter-heading">
-        <a href={`/books/${book.id}/`} class="back-link">
+        <a href={bookURL(book.id)} class="back-link">
           ← {book.data.title}
         </a>
         <p class="eyebrow">章节分类 · {sectionChapters.length} 篇文档</p>

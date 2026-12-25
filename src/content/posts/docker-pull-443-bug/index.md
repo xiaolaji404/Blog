@@ -1,5 +1,4 @@
 ---
-slug: docker-pull-443-bug
 author: "星陨"
 pubDatetime: 2026-12-25T00:00:00+08:00
 title: "为什么 Docker 能 pull，却在 build 时坚持访问 443？"

@@ -9,7 +9,7 @@ export async function getStaticPaths() {
   for (const book of await getBooks()) {
     for (const chapter of await getChapters(book.id)) {
       paths.push({
-        params: { book: book.id, chapter: chapter.data.slug },
+        params: { book: book.id, chapter: chapter.id.split("/").at(-1) },
         props: { book, chapter },
       });
     }

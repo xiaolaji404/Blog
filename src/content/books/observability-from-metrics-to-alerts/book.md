@@ -1,6 +1,5 @@
 ---
 title: "可观测性入门：从指标到告警"
-slug: observability-from-metrics-to-alerts
 description: "一份面向运维与开发实践的完整小教程，从建立指标意识开始，逐步完成信号设计、告警治理和故障演练。"
 author: "星陨"
 status: completed

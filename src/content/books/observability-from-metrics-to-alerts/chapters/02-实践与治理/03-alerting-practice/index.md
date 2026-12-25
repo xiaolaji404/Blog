@@ -1,10 +1,7 @@
 ---
 title: "第三章：告警治理与值班实践"
 description: "从告警分级、抑制和路由开始，建立不打扰但可靠的值班机制。"
-book: observability-from-metrics-to-alerts
-slug: alerting-practice
 order: 3
-sectionSlug: operations-and-practice
 draft: false
 ---
 

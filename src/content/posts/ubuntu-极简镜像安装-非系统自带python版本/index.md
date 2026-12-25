@@ -1,5 +1,4 @@
 ---
-slug: ubuntu-极简镜像安装-非系统自带python版本
 author: "星陨"
 pubDatetime: 2026-07-28T17:40:00+08:00
 timezone: Asia/Shanghai

@@ -1,10 +1,7 @@
 ---
 title: "第二章：指标设计与服务目标"
 description: "用四个黄金信号建立最小指标集，并把技术指标连接到用户体验。"
-book: observability-from-metrics-to-alerts
-slug: metrics-and-sli
 order: 2
-sectionSlug: getting-started
 draft: false
 ---
 

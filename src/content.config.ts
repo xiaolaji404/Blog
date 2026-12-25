@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { contentDirectory, chapterDirectoryId } from "./lib/content-paths.mjs";
 const source = z.object({
   title: z.string().min(1),
   author: z.string().min(1),
@@ -13,14 +14,13 @@ const posts = defineCollection({
   loader: glob({
     base: "./src/content/posts",
     pattern: "**/[^_]*.md",
-    generateId: ({ data }) => String(data.slug),
+    generateId: ({ entry }) => contentDirectory(entry),
   }),
   schema: ({ image }) =>
     z
       .object({
         title: z.string().min(1),
         description: z.string().min(1),
-        slug: z.string().regex(/^[a-z0-9\u3400-\u9fff]+(?:[-/][a-z0-9\u3400-\u9fff]+)*$/),
         author: z.string().default("星陨"),
         pubDatetime: z.coerce.date(),
         modDatetime: z.coerce.date().optional(),
@@ -39,12 +39,11 @@ const books = defineCollection({
   loader: glob({
     base: "./src/content/books",
     pattern: "**/book.md",
-    generateId: ({ data }) => String(data.slug),
+    generateId: ({ entry }) => contentDirectory(entry),
   }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     author: z.string().default("星陨"),
     draft: z.boolean().default(false),
     status: z.enum(["updating", "completed"]).default("updating"),
@@ -55,18 +54,12 @@ const chapters = defineCollection({
   loader: glob({
     base: "./src/content/books",
     pattern: "**/chapters/**/index.md",
-    generateId: ({ data }) => String(data.book) + "/" + String(data.slug),
+    generateId: ({ entry }) => chapterDirectoryId(entry),
   }),
   schema: z.object({
     title: z.string(),
     description: z.string().default(""),
-    book: z.string(),
-    slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     order: z.number().int().min(1),
-    sectionSlug: z
-      .string()
-      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
-      .default("chapters"),
     draft: z.boolean().default(false),
   }),
 });
