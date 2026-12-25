@@ -1,7 +1,11 @@
 import { getCollection } from "astro:content";
-export const postURL = (id: string) => `/posts/${id}/`;
-export const bookURL = (id: string) => `/books/${id}/`;
-export const chapterURL = (book: string, id: string) => `/books/${book}/${id.split("/").at(-1)}/`;
+export { chapterSection } from "./content-paths.mjs";
+export const postURL = (id: string) => `/posts/${encodeURIComponent(id)}/`;
+export const bookURL = (id: string) => `/books/${encodeURIComponent(id)}/`;
+export const chapterURL = (book: string, id: string) =>
+  `${bookURL(book)}${encodeURIComponent(id.split("/").at(-1)!)}/`;
+export const sectionURL = (book: string, section: string) =>
+  `${bookURL(book)}category/${encodeURIComponent(section)}/`;
 export const formatDate = (date: Date) =>
   new Intl.DateTimeFormat("zh-CN", {
     year: "numeric",
@@ -25,6 +29,6 @@ export async function getBooks() {
 }
 export async function getChapters(book: string) {
   return (await getCollection("chapters"))
-    .filter((c) => c.data.book === book && (import.meta.env.DEV || !c.data.draft))
+    .filter((c) => c.id.split("/")[0] === book && (import.meta.env.DEV || !c.data.draft))
     .sort((a, b) => a.data.order - b.data.order);
 }

@@ -1,0 +1,74 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Base from "@/layouts/BaseLayout.astro";
+import BookChapterNav from "@/components/BookChapterNav.astro";
+import { chapterSection, getBooks, getChapters, chapterURL, bookURL } from "@/lib/content";
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const book of await getBooks()) {
+    const chapters = await getChapters(book.id);
+    const sections = new Map<string, CollectionEntry<"chapters">[]>();
+    for (const chapter of chapters) {
+      const section = chapterSection(chapter).id;
+      const list = sections.get(section) ?? [];
+      list.push(chapter);
+      sections.set(section, list);
+    }
+    for (const [section, sectionChapters] of sections) {
+      paths.push({
+        params: { book: book.id, section },
+        props: { book, chapters, sectionChapters },
+      });
+    }
+  }
+  return paths;
+}
+
+type Props = {
+  book: CollectionEntry<"books">;
+  chapters: CollectionEntry<"chapters">[];
+  sectionChapters: CollectionEntry<"chapters">[];
+};
+const { book, chapters, sectionChapters } = Astro.props;
+const section = chapterSection(sectionChapters[0]).title;
+const sectionId = chapterSection(sectionChapters[0]).id;
+---
+
+<Base
+  title={`${section} · ${book.data.title}`}
+  description={`《${book.data.title}》的${section}。`}
+>
+  <main id="main-content" class="container book-overview book-reading">
+    <BookChapterNav book={book} chapters={chapters} current={`section:${sectionId}`} />
+    <div class="chapter-body">
+      <header class="chapter-heading">
+        <a href={bookURL(book.id)} class="back-link">
+          ← {book.data.title}
+        </a>
+        <p class="eyebrow">章节分类 · {sectionChapters.length} 篇文档</p>
+        <h1>{section}</h1>
+        <p class="article-description">
+          本部分整理《{book.data.title}》中的相关文档，建议按顺序阅读。
+        </p>
+      </header>
+      <section class="chapter-index" aria-labelledby="section-documents">
+        <h2 id="section-documents">本部分文档</h2>
+        <ol>
+          {sectionChapters.map((chapter) => (
+            <li>
+              <a href={chapterURL(book.id, chapter.id)}>
+                <span>{String(chapter.data.order).padStart(2, "0")}</span>
+                <div>
+                  <h3>{chapter.data.title}</h3>
+                  <p>{chapter.data.description}</p>
+                </div>
+                <span>→</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  </main>
+</Base>

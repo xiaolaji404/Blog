@@ -2,13 +2,14 @@
 import { render, type CollectionEntry } from "astro:content";
 import Base from "@/layouts/BaseLayout.astro";
 import Toc from "@/components/TableOfContents.astro";
+import BookChapterNav from "@/components/BookChapterNav.astro";
 import { getBooks, getChapters, bookURL, chapterURL } from "@/lib/content";
 export async function getStaticPaths() {
   const paths = [];
   for (const book of await getBooks()) {
     for (const chapter of await getChapters(book.id)) {
       paths.push({
-        params: { book: book.id, chapter: chapter.data.slug },
+        params: { book: book.id, chapter: chapter.id.split("/").at(-1) },
         props: { book, chapter },
       });
     }
@@ -30,22 +31,7 @@ const { Content, headings } = await render(chapter);
   article
 >
   <main id="main-content" class="container book-reading">
-    <aside class="book-navigation">
-      <details open>
-        <summary>{book.data.title}</summary>
-        <nav aria-label="章节导航">
-          <a href={bookURL(book.id)}>本书介绍</a>
-          {chapters.map((item) => (
-            <a
-              href={chapterURL(book.id, item.id)}
-              aria-current={item.id === chapter.id ? "page" : undefined}
-            >
-              {String(item.data.order).padStart(2, "0")} · {item.data.title}
-            </a>
-          ))}
-        </nav>
-      </details>
-    </aside>
+    <BookChapterNav book={book} chapters={chapters} current={chapter.id} />
     <div class="chapter-body">
       <header class="chapter-heading">
         <p class="eyebrow">

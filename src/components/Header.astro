@@ -3,9 +3,9 @@ import Icon from "./Icon.astro";
 import { site } from "@/config";
 const current = Astro.url.pathname;
 const links = [
-  { href: "/posts/", label: "文章" },
-  { href: "/topics/", label: "专题" },
+  { href: "/posts/", label: "博客" },
   { href: "/books/", label: "图书与教程" },
+  { href: "/learning/", label: "学习路线" },
   { href: "/about/", label: "关于" },
 ];
 ---
@@ -36,7 +36,7 @@ const links = [
         <Icon name="moon" class="theme-light-icon" />
         <Icon name="sun" class="theme-dark-icon" />
       </button>
-      <a class="search-trigger" href="/search/" aria-label="搜索文章">
+      <a class="search-trigger" href="/search/" aria-label="搜索博客与教程">
         <Icon name="search" size={17} />
         <span>搜索</span>
         <kbd>⌘ K</kbd>

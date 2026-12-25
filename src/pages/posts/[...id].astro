@@ -5,7 +5,7 @@ import Toc from "@/components/TableOfContents.astro";
 import SourceInfo from "@/components/SourceInfo.astro";
 import Icon from "@/components/Icon.astro";
 import { getPosts, postURL, formatDate } from "@/lib/content";
-import { site, typeLabels, topics } from "@/config";
+import { site, typeLabels } from "@/config";
 export async function getStaticPaths() {
   return (await getPosts()).map((post) => ({ params: { id: post.id }, props: { post } }));
 }
@@ -16,7 +16,6 @@ const posts = await getPosts();
 const position = posts.findIndex((p) => p.id === post.id);
 const previous = posts[position + 1];
 const next = posts[position - 1];
-const topic = topics.find((t) => t.id === post.data.topic);
 const image = typeof post.data.ogImage === "string" ? post.data.ogImage : post.data.ogImage?.src;
 ---
 
@@ -28,10 +27,10 @@ const image = typeof post.data.ogImage === "string" ? post.data.ogImage : post.d
   <main id="main-content" class="reading-page">
     <header class="article-heading">
       <a class="back-link" href="/posts/">
-        ← 全部文章
+        ← 返回博客
       </a>
       <div class="post-meta">
-        <a href={`/topics/${post.data.topic}/`}>{topic?.name}</a>
+        <span>博客</span>
         <span class="type-label">{typeLabels[post.data.type]}</span>
         {post.data.draft && <span>草稿 · 本地预览</span>}
       </div>

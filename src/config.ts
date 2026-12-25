@@ -7,25 +7,12 @@ export const site = {
   github: "https://github.com/xiaolaji404",
   repository: "https://github.com/xiaolaji404/Blog",
   timezone: "Asia/Shanghai",
+  filings: [
+    { label: "苏ICP备2025230436号-1", url: "https://beian.miit.gov.cn/" },
+    {
+      label: "苏公网安备32100302010890号",
+      url: "https://beian.mps.gov.cn/#/query/webSearch?code=32100302010890",
+    },
+  ],
 };
-export const topics = [
-  {
-    id: "linux",
-    name: "Linux 与环境",
-    description: "系统、工具与运行环境的实践记录。",
-    icon: "terminal",
-  },
-  {
-    id: "engineering",
-    name: "工程实践",
-    description: "开发协作、工作流程与经验整理。",
-    icon: "layers",
-  },
-  {
-    id: "performance",
-    name: "性能与可观测性",
-    description: "从指标、日志与链路中理解系统。",
-    icon: "activity",
-  },
-] as const;
 export const typeLabels = { original: "原创", translation: "译文", interpretation: "解读" };

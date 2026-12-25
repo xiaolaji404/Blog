@@ -1,0 +1,236 @@
+/* Listing pages */
+.listing-page {
+  min-height: 65vh;
+  padding-block: 76px 96px;
+}
+
+.page-heading {
+  position: relative;
+  margin-bottom: 50px;
+  padding-bottom: 10px;
+}
+
+.page-heading h1 {
+  position: relative;
+  width: fit-content;
+  font-family: var(--font-display);
+  font-size: clamp(38px, 4.3vw, 52px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.015em;
+  margin-block: 14px 24px;
+}
+
+.page-heading h1::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: -12px;
+  bottom: -8px;
+  height: 8px;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0.7;
+  transform: rotate(-1.5deg);
+}
+
+.page-heading > p:not(.eyebrow) {
+  max-width: 620px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 2;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--text-small);
+  margin-bottom: 24px;
+  transition:
+    color 0.2s,
+    transform 0.2s;
+}
+
+.back-link:hover {
+  color: var(--accent);
+  transform: translateX(-3px) rotate(-1deg);
+}
+
+.article-list {
+  display: grid;
+  gap: 26px;
+  max-width: 860px;
+}
+
+.post-card {
+  position: relative;
+  padding: 28px 30px 30px;
+  border: 1.5px solid var(--sketch-border);
+  border-bottom: 1.5px solid var(--sketch-border);
+  border-radius: var(--radius-sketch);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  box-shadow: 3px 4px 0 color-mix(in srgb, var(--line) 48%, transparent);
+  transition:
+    border-color 0.25s,
+    transform 0.3s var(--motion-ease),
+    box-shadow 0.3s var(--motion-ease),
+    background 0.25s;
+}
+
+.article-list > div:nth-child(even) .post-card {
+  border-radius: var(--radius-note);
+}
+
+.post-card::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--line) 38%, transparent);
+  border-radius: inherit;
+}
+
+.post-card:hover {
+  border-color: var(--accent);
+  background: var(--card);
+  transform: translateY(-3px) rotate(-0.2deg);
+  box-shadow: 5px 7px 0 color-mix(in srgb, var(--accent-soft) 85%, transparent);
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--text-small);
+}
+
+.type-label {
+  display: inline-block;
+  background: var(--secondary-soft);
+  color: var(--secondary);
+  border: 1px solid color-mix(in srgb, var(--secondary) 25%, transparent);
+  font-family: var(--font-label);
+  font-size: var(--text-small);
+  line-height: 1.6;
+  padding: 1px 8px;
+  border-radius: 4px 7px 5px 6px;
+  transform: rotate(-2deg);
+}
+
+.post-card .post-title {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.55;
+  margin-top: 14px;
+  letter-spacing: 0.015em;
+}
+
+.post-card .post-title a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  transition: color 0.2s;
+}
+
+.post-card .post-title a svg {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  color: var(--accent);
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+
+.post-card .post-title a:hover {
+  color: var(--accent);
+}
+
+.post-card .post-title a:hover svg {
+  opacity: 1;
+  transform: translateX(3px) rotate(-5deg);
+}
+
+.post-card p {
+  font-size: 1rem;
+  color: var(--muted);
+  line-height: 1.95;
+  margin-top: 12px;
+}
+
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 15px;
+  font-family: var(--font-label);
+  font-size: var(--text-small);
+  color: var(--secondary);
+  margin-top: 16px;
+}
+
+.post-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+  max-width: 860px;
+}
+
+.post-filters button {
+  min-height: 35px;
+  font-family: var(--font-label);
+  font-size: var(--text-small);
+  padding: 5px 14px;
+  border: 1px solid transparent;
+  border-radius: 6px 10px 7px 9px;
+  color: var(--muted);
+  transition:
+    color 0.2s,
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+
+.post-filters button:nth-child(even) {
+  transform: rotate(1deg);
+}
+
+.post-filters button:hover {
+  color: var(--accent);
+  border-color: var(--line);
+}
+
+.post-filters button[aria-pressed="true"] {
+  background: var(--highlight);
+  border-color: var(--sketch-border);
+  color: var(--text);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--line) 60%, transparent);
+  transform: rotate(-2deg);
+}
+
+.post-filters > span {
+  font-size: var(--text-small);
+  color: var(--muted);
+  margin-left: auto;
+}
+
+.empty-state {
+  padding: 38px 24px;
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: 1rem;
+  text-align: center;
+  border: 1px dashed var(--sketch-border);
+  border-radius: var(--radius-note);
+}

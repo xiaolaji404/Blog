@@ -1,0 +1,246 @@
+---
+import Base from "@/layouts/BaseLayout.astro";
+import Icon from "@/components/Icon.astro";
+import LearningNote from "@/components/LearningNote.astro";
+import { site } from "@/config";
+import { todayInTimezone } from "@/lib/learning-layout";
+import { createLearningMap, noteID, statusLabels } from "@/lib/learning-map";
+import { groupLearningRecords } from "@/lib/learning-records";
+import { getCollection } from "astro:content";
+import "@/styles/learning.css";
+
+const { items, latest, older } = groupLearningRecords(
+  await getCollection("learning", ({ data }) => !data.draft),
+);
+const date = todayInTimezone(site.timezone);
+const mapItems = items.map(({ id, data }) => ({
+  id,
+  title: data.title,
+  summary: data.summary,
+  status: data.status,
+  topic: data.topic || data.stage,
+  parentId: data.parent || null,
+  start: data.start,
+  end: data.end || null,
+}));
+const map = createLearningMap(mapItems, date);
+const byId = new Map(items.map((item) => [item.id, item]));
+const active = items.filter(({ data }) => ["watching", "in-progress"].includes(data.status));
+const current = active[0];
+const archived = items.filter(({ data }) => data.status === "completed").length;
+const planned = items.filter(({ data }) => data.status === "planned").length;
+const dateLabel = (value: string) => value.replaceAll("-", ".");
+---
+
+<Base
+  title="学习与探索"
+  description="记录 GPU 运维、HAMi 虚拟化、监控、模型推理与训练调度的学习路线，以及运维平台、探测平台和微信小程序的开发实践。"
+>
+  <main id="main-content" class="container learning-page" data-learning>
+    <header class="learning-heading">
+      <div>
+        <p class="eyebrow">LEARNING & BUILDING / 学习与实践</p>
+        <h1>
+          学习与<span>探索。</span>
+        </h1>
+        <p class="learning-intro">
+          从 GPU
+          运维出发，逐步探索虚拟化、监控、模型推理与训练调度；也在运维平台、探测平台和微信小程序中持续实践。
+        </p>
+        <div class="learning-counts">
+          <span>
+            <strong>{String(items.length).padStart(2, "0")}</strong> 条学习与实践
+          </span>
+          <span>
+            <strong>{String(active.length).padStart(2, "0")}</strong> 条正在探索
+          </span>
+          <span>
+            <strong>{String(planned).padStart(2, "0")}</strong> 条后续计划
+          </span>
+          {archived > 0 && (
+            <span>
+              <strong>{String(archived).padStart(2, "0")}</strong> 条已归档
+            </span>
+          )}
+        </div>
+      </div>
+      {current && (
+        <aside class="current-question">
+          <span class="question-caption">
+            <Icon name="spark" size={19} /> 最近在琢磨
+          </span>
+          <a href={`#${encodeURIComponent(noteID(current.id))}`} data-note-link>
+            {current.data.focus || current.data.title}
+            <Icon name="diagonal" size={18} />
+          </a>
+          <p>{current.data.note || current.data.summary}</p>
+        </aside>
+      )}
+    </header>
+
+    {items.length ? (
+      <>
+        <section class="learning-sheet" aria-labelledby="map-title" data-pagefind-ignore>
+          <script
+            is:inline
+            type="application/json"
+            data-learning-map-data
+            set:html={JSON.stringify({ items: mapItems, timezone: site.timezone }).replaceAll(
+              "<",
+              "\\u003c",
+            )}
+          />
+          <header class="sheet-heading">
+            <div>
+              <h2 id="map-title">一张慢慢生长的地图</h2>
+            </div>
+            <a href="#learning-notes" class="text-link">
+              翻看手记 <Icon name="arrow" size={16} />
+            </a>
+          </header>
+          <div class="map-legend" aria-label="路线图图例">
+            <span data-state="active">
+              <i></i>正在探索
+            </span>
+            <span data-state="closed">
+              <i></i>已结束 / 待整理
+            </span>
+            <span data-state="quiet">
+              <i></i>暂停 / 计划
+            </span>
+            <p>点击标题或圆点，翻到对应手记</p>
+          </div>
+          <div class="map-scroll" role="region" aria-label="学习路线图，可横向滚动" tabindex="0">
+            <svg
+              class="learning-map"
+              data-map-date={date}
+              viewBox={`0 0 ${map.width} ${map.height}`}
+              width={map.width}
+              height={map.height}
+              aria-labelledby="map-svg-title map-svg-description"
+            >
+              <title id="map-svg-title">学习与探索的时间分支图</title>
+              <desc id="map-svg-description">
+                横轴表示学习开始、计划开始或纳入记录的时间，曲线表示事项的分叉与归档。每条记录的日期含义可在下方手记中查看。
+              </desc>
+              <g data-learning-ticks>
+                {map.ticks.map((tick) => (
+                  <g class="map-tick">
+                    <path d={`M ${tick.x} 35 L ${tick.x} ${map.height - 54}`} />
+                    <text x={tick.x} y={map.height - 24} text-anchor="middle">
+                      {tick.label.replace("-", ".")}
+                    </text>
+                  </g>
+                ))}
+              </g>
+              <path
+                class="map-trunk"
+                d={`M 32 ${map.axisY + 1} C 310 ${map.axisY - 3}, 790 ${map.axisY + 4}, 1085 ${map.axisY}`}
+              />
+              <path class="map-arrow" d={`m 1077 ${map.axisY - 5} 10 5 -10 5`} />
+              <g class="map-today">
+                <path d={`M ${map.todayX} 32 V ${map.height - 53}`} />
+                <text x={map.todayX} y={20} text-anchor="end">
+                  记录至 {dateLabel(date)}
+                </text>
+              </g>
+              {map.paths.map((branch) => (
+                <a
+                  href={`#${encodeURIComponent(noteID(branch.id))}`}
+                  class="map-branch"
+                  data-learning-id={branch.id}
+                  data-status={branch.status}
+                  data-note-link
+                  aria-label={`${branch.title}，${statusLabels[branch.status]}，阅读手记`}
+                >
+                  <title>{branch.summary}</title>
+                  <path class="branch-hit" d={branch.path} />
+                  <path class="branch-shadow" d={branch.path} transform="translate(0.9 1.3)" />
+                  <path class="branch-line" d={branch.path} />
+                  {branch.active && (
+                    <circle class="branch-ring" cx={branch.anchorX} cy={branch.anchorY} r="10" />
+                  )}
+                  <circle
+                    class="branch-dot"
+                    cx={branch.anchorX}
+                    cy={branch.anchorY}
+                    r={branch.active ? 4.5 : 4}
+                  />
+                  <text
+                    class="branch-title"
+                    x={branch.anchorX}
+                    y={branch.anchorY - 29}
+                    text-anchor={branch.textAnchor}
+                  >
+                    {branch.title}
+                  </text>
+                  <text
+                    class="branch-caption"
+                    x={branch.anchorX}
+                    y={branch.anchorY - 11}
+                    text-anchor={branch.textAnchor}
+                  >
+                    {statusLabels[branch.status]}
+                  </text>
+                </a>
+              ))}
+            </svg>
+          </div>
+          <footer class="sheet-footer">
+            <span>分叉是新的问题，回归是暂时的答案。</span>
+            <span class="map-scroll-hint">
+              左右滑动看完整地图 <Icon name="arrow" size={15} />
+            </span>
+            <span class="sheet-date" data-learning-year>
+              {date.slice(0, 4)} / FIELD NOTES
+            </span>
+          </footer>
+        </section>
+
+        <section
+          id="learning-notes"
+          class="learning-notes"
+          aria-labelledby="notes-title"
+          data-pagefind-body
+        >
+          <header class="notes-heading">
+            <div>
+              <p class="eyebrow">沿途留下的记录</p>
+              <h2 id="notes-title">展开一页，接着往下学。</h2>
+            </div>
+            <a href="#map-title" class="text-link">
+              回到地图 ↑
+            </a>
+          </header>
+          <div class="notes-list">
+            {latest.map((entry) => (
+              <LearningNote entry={entry} parent={byId.get(entry.data.parent || "")} />
+            ))}
+          </div>
+          {older.length > 0 && (
+            <details class="learning-older" data-learning-older>
+              <summary>
+                <span>
+                  更早的记录 <small>共 {older.length} 条</small>
+                </span>
+                <span class="older-toggle" aria-hidden="true">
+                  +
+                </span>
+              </summary>
+              <div class="notes-list">
+                {older.map((entry) => (
+                  <LearningNote entry={entry} parent={byId.get(entry.data.parent || "")} />
+                ))}
+              </div>
+            </details>
+          )}
+        </section>
+      </>
+    ) : (
+      <p class="empty-state">第一条学习记录正在整理中，先从一个感兴趣的问题开始。</p>
+    )}
+  </main>
+</Base>
+<script>
+  import "@/scripts/learning";
+</script>

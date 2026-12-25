@@ -2,48 +2,37 @@
 import { render, type CollectionEntry } from "astro:content";
 import Base from "@/layouts/BaseLayout.astro";
 import SourceInfo from "@/components/SourceInfo.astro";
-import { getBooks, getChapters, chapterURL } from "@/lib/content";
+import Toc from "@/components/TableOfContents.astro";
+import BookChapterNav from "@/components/BookChapterNav.astro";
+import { getBooks, getChapters } from "@/lib/content";
 export async function getStaticPaths() {
   return (await getBooks()).map((book) => ({ params: { book: book.id }, props: { book } }));
 }
 type Props = { book: CollectionEntry<"books"> };
 const { book } = Astro.props;
 const chapters = await getChapters(book.id);
-const { Content } = await render(book);
+const { Content, headings } = await render(book);
 ---
 
 <Base title={book.data.title} description={book.data.description}>
-  <main id="main-content" class="container book-overview">
-    <header class="page-heading">
-      <a href="/books/" class="back-link">
-        ← 图书与教程
-      </a>
-      <p class="eyebrow">
-        {book.data.status === "completed" ? "已完成" : "更新中"} · {chapters.length} 章
-      </p>
-      <h1>{book.data.title}</h1>
-      <p>{book.data.description}</p>
-    </header>
-    <SourceInfo source={book.data.source} />
-    <div class="prose">
-      <Content />
+  <main id="main-content" class="container book-overview book-reading">
+    <BookChapterNav book={book} chapters={chapters} />
+    <div class="chapter-body">
+      <header class="chapter-heading">
+        <a href="/books/" class="back-link">
+          ← 图书与教程
+        </a>
+        <p class="eyebrow">
+          {book.data.status === "completed" ? "已完成" : "更新中"} · {chapters.length} 章
+        </p>
+        <h1 data-pagefind-meta="title">{book.data.title}</h1>
+        <p class="article-description">{book.data.description}</p>
+      </header>
+      <SourceInfo source={book.data.source} />
+      <article class="prose" id="article-body" data-pagefind-body>
+        <Content />
+      </article>
     </div>
-    <section class="chapter-index">
-      <h2>章节目录</h2>
-      <ol>
-        {chapters.map((chapter) => (
-          <li>
-            <a href={chapterURL(book.id, chapter.id)}>
-              <span>{String(chapter.data.order).padStart(2, "0")}</span>
-              <div>
-                <h3>{chapter.data.title}</h3>
-                <p>{chapter.data.description}</p>
-              </div>
-              <span>→</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </section>
+    <Toc {headings} />
   </main>
 </Base>

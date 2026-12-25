@@ -1,61 +1,60 @@
 # 星陨的博客
 
-从 **Astro 官方 Minimal 空白模板**创建的中文个人博客。使用 Astro、TypeScript 和原生 CSS，日常内容用 Markdown 管理。
+基于 Astro、TypeScript 和原生 CSS 的中文个人博客，内容使用 Markdown 管理。站点支持博客文章、图书章节、学习路线、中文搜索、RSS、代码复制和图片放大。
 
-本仓库使用自定义的 `MITNC-1.0`（MIT + NO CLAUDE）许可证，完整条款见 [LICENSE](LICENSE)。它是 source-available 许可证，不是 OSI 认可的标准开源许可证；仅适用于我拥有版权或有权再许可的内容。
+线上站点：[https://xiaolaji.site](https://xiaolaji.site)
 
-支持亮暗主题、文章与专题、图书章节、中文搜索、RSS、代码复制和图片放大。首页结构与阅读层次参考 [Jimmy Song](https://jimmysong.io/zh/)，页面与样式独立实现。
+## 本地开发
 
-## 开始使用
-
-需要 Node.js 24 LTS。
+需要 Node.js `>=22.23.4` 和 pnpm。
 
 ```sh
-npm ci
-npm run dev -- --background
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
-根据终端输出打开本地地址。管理服务可使用 `npx astro dev status`、`npx astro dev logs`、`npx astro dev stop`。
+根据终端输出打开本地地址。
 
-## 发布文章
+## 写作
+
+创建文章：
 
 ```sh
-npm run new -- "文章标题" --slug my-post --topic engineering
-npm run new -- "一份资料的翻译" --slug translated-notes --topic performance --type translation
+pnpm run new -- "文章标题"
+pnpm run new -- "Docker 排障记录" --dir docker-notes
+pnpm run new -- "一份资料的翻译" --type translation
 ```
 
-编辑生成的 `src/content/posts/<slug>/index.md`，图片放在同一目录。预览满意后，将 `draft` 改为 `false`，执行：
+文章位于 `src/content/posts/<文章目录>/index.md`，图片放在同一目录。文章网址直接使用上一级目录名，例如 `docker-notes/index.md` 对应 `/posts/docker-notes/`，不需要填写 `slug`。图书章节和学习手记也遵循同样的目录规则，重命名目录会改变网址。
+
+写完后将 `draft` 改为 `false`。字段和内容组织方式见[写作指南](docs/WRITING.md)。
+
+## 构建与检查
 
 ```sh
-npm run verify
+pnpm run check       # Astro 类型检查
+pnpm run test        # 运行测试
+pnpm run build       # 生成 dist/ 静态站点
+pnpm run verify      # 完整检查和构建
+pnpm run preview     # 预览构建结果
 ```
 
-提交并推送到 `dev`，检查满意后再合并到 `main`。完整字段和图书组织方式见 [写作指南](docs/WRITING.md)。
+部署时使用 `pnpm run build`，发布目录为 `dist/`。如果部署到其他域名，请设置 `SITE_URL`。
 
-搜索使用上次正式构建的索引，修改内容后执行 `npm run build` 更新。草稿和未来文章只在开发环境显示，正式构建不会收录。
+## 主要目录
 
-## 修改个人信息
+- `src/content/posts/`：博客文章
+- `src/content/books/`：图书和章节
+- `src/content/learning/`：学习路线手记
+- `src/config.ts`：站点名称、简介和社交链接
+- `src/pages/`：页面和路由
+- `public/`：头像、分享封面和其他静态资源
+- `scripts/`：新建文章、构建检查等脚本
 
-- `src/config.ts`：姓名、简介、专题与社交链接。
-- `src/pages/about.astro`：关于页面正文。
-- `public/avatar.png`：个人头像，当前来自你的 GitHub。
-- `src/styles/global.css`：统一的配色、排版、布局与响应式样式。
-- `public/share.png`：分享封面，SVG 源文件为 `public/share.svg`。
+## Git 工作流
 
-默认站点域名为 `https://xiaolaji.site`；部署到其他域名时，设置环境变量 `SITE_URL`，或修改 `astro.config.mjs`。当前未配置线上部署。
+日常写作和开发提交到 `dev` 分支；确认内容和构建结果无误后，再将 `dev` 合并到 `main`，由 `main` 作为线上站点版本。
 
-## 构建
+## 许可证
 
-`npm run build` 执行内容校验、Astro 类型检查、静态构建和中文 Pagefind 索引。输出目录为 `dist/`，可部署到静态托管平台。
-
-`npm run verify` 还会检查格式、回归测试，以及生成页面的站内链接、图片和主标题。
-
-## 内容与来源
-
-已迁入原博客的三篇文章和对应图片，保持原有文章标识。译文与解读会展示原作来源；内容授权以各篇原作与作者的说明为准。
-
-Astro 官方空白模板初始化命令：
-
-```sh
-npm create astro@latest -- --template minimal
-```
+本仓库使用 [MITNC-1.0](https://github.com/the-shop/mitnc) 许可证。完整条款见 [LICENSE](LICENSE)。

@@ -10,53 +10,18 @@ import "@pagefind/default-ui/css/ui.css";
       <h1>
         搜索<span class="brand-period">.</span>
       </h1>
-      <p>搜索文章、教程与章节中的内容。</p>
+      <p>搜索博客、教程与章节中的内容。</p>
     </header>
-    <div id="search"></div>
+    <div id="search" aria-busy="true">
+      <p class="search-loading" role="status">
+        正在准备搜索…
+      </p>
+    </div>
     <noscript>
-      搜索需要启用 JavaScript。你也可以浏览<a href="/posts/">全部文章</a>。
+      搜索需要启用 JavaScript。你也可以浏览<a href="/posts/">全部博客</a>。
     </noscript>
   </main>
 </Base>
 <script>
-  function setupSearch() {
-    const element = document.querySelector<HTMLElement>("#search");
-    if (!element || element.dataset.ready) return;
-    element.dataset.ready = "true";
-    import("@pagefind/default-ui")
-      .then(({ PagefindUI }) => {
-        new PagefindUI({
-          element: "#search",
-          bundlePath: "/pagefind/",
-          showImages: false,
-          showSubResults: true,
-          translations: {
-            placeholder: "搜索文章与章节",
-            clear_search: "清除",
-            search_label: "搜索本站",
-            load_more: "加载更多",
-            zero_results: "没有找到 [SEARCH_TERM] 的相关结果",
-            one_result: "找到 1 条相关结果",
-            many_results: "找到 [COUNT] 条相关结果",
-          },
-          processTerm: (term: string) => {
-            const url = new URL(location.href);
-            term ? url.searchParams.set("q", term) : url.searchParams.delete("q");
-            history.replaceState(null, "", url);
-            return term;
-          },
-        });
-        const input = element.querySelector<HTMLInputElement>("input");
-        const query = new URLSearchParams(location.search).get("q");
-        if (input && query) {
-          input.value = query;
-          input.dispatchEvent(new Event("input", { bubbles: true }));
-        }
-      })
-      .catch(() => {
-        element.innerHTML =
-          '<p class="empty-state">搜索索引尚未生成，请先构建网站。也可以<a href="/posts/">浏览全部文章</a>。</p>';
-      });
-  }
-  document.addEventListener("astro:page-load", setupSearch);
+  import "@/scripts/search";
 </script>

@@ -1,0 +1,46 @@
+/* Quiet motion: the page breathes, but nothing constantly demands attention. */
+.entrance {
+  animation: enter 0.65s var(--motion-ease) both;
+}
+
+.article-heading,
+.chapter-heading {
+  animation: enter 0.55s var(--motion-ease) both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toc a:hover {
+    transform: translateX(3px);
+  }
+
+  .post-card:hover .post-title a {
+    color: var(--accent);
+  }
+
+  .post-card:hover .post-title a svg {
+    opacity: 1;
+    transform: translateX(3px);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(-0.25deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes book-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(15px) rotate(-1deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { bookURL, chapterSection, chapterURL } from "@/lib/content";
+type Props = {
+  book: CollectionEntry<"books">;
+  chapters: CollectionEntry<"chapters">[];
+  current?: string;
+};
+const { book, chapters, current } = Astro.props;
+const sections = new Map<
+  string,
+  { title: string; id: string; order: number; chapters: CollectionEntry<"chapters">[] }
+>();
+for (const chapter of chapters) {
+  const section = chapterSection(chapter);
+  const key = section.id;
+  const group = sections.get(key) ?? {
+    title: section.title,
+    id: section.id,
+    order: chapter.data.order,
+    chapters: [],
+  };
+  group.order = Math.min(group.order, chapter.data.order);
+  group.chapters.push(chapter);
+  sections.set(key, group);
+}
+const orderedSections = [...sections.values()].sort((a, b) => a.order - b.order);
+const titleParts = book.data.title.split(/(?<=：)/);
+---
+
+<aside class="book-navigation">
+  <details open>
+    <summary>
+      {titleParts.map((part) => (
+        <span>{part}</span>
+      ))}
+    </summary>
+    <nav aria-label="章节导航">
+      <a href={bookURL(book.id)} aria-current={!current ? "page" : undefined}>
+        本书介绍
+      </a>
+      {orderedSections.map((section) => (
+        <div class="chapter-section">
+          <h2 class="chapter-section-title">{section.title}</h2>
+          <div class="chapter-section-links">
+            {section.chapters.map((chapter) => (
+              <a
+                href={chapterURL(book.id, chapter.id)}
+                aria-current={current === chapter.id ? "page" : undefined}
+              >
+                {String(chapter.data.order).padStart(2, "0")} · {chapter.data.title}
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </nav>
+  </details>
+</aside>

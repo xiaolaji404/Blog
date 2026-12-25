@@ -20,8 +20,19 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 
-# jetbrains setting folder
+# IDE/editor configuration
 .idea/
+.vscode/
+.vs/
+.settings/
+*.code-workspace
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Obsidian configuration
+.obsidian/
 
 # Generated search index
 public/pagefind/

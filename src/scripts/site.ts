@@ -1,5 +1,4 @@
 import { setupToc } from "./toc";
-import { setupHover } from "./hover";
 import { setupCodeBlocks } from "./code-blocks";
 
 type Theme = "light" | "dark";
@@ -69,7 +68,7 @@ function setup() {
         const empty = document.querySelector<HTMLElement>("#filter-empty");
         if (empty) empty.hidden = count > 0;
         const counter = document.querySelector("#post-count");
-        if (counter) counter.textContent = count + " 篇文章";
+        if (counter) counter.textContent = count + " 篇博客";
       },
       options,
     ),
@@ -89,7 +88,6 @@ function setup() {
   );
   setupCodeBlocks(pageController.signal);
   setupToc(pageController.signal);
-  setupHover(pageController.signal);
   const dialog = document.querySelector<HTMLDialogElement>("#image-preview");
   const preview = dialog?.querySelector("img");
   let previousFocus: HTMLElement | null = null;
