@@ -7,5 +7,12 @@ export const site = {
   github: "https://github.com/xiaolaji404",
   repository: "https://github.com/xiaolaji404/Blog",
   timezone: "Asia/Shanghai",
+  filings: [
+    { label: "苏ICP备2025230436号-1", url: "https://beian.miit.gov.cn/" },
+    {
+      label: "苏公网安备32100302010890号",
+      url: "https://beian.mps.gov.cn/#/query/webSearch?code=32100302010890",
+    },
+  ],
 };
 export const typeLabels = { original: "原创", translation: "译文", interpretation: "解读" };

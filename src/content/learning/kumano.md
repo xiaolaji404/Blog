@@ -2,18 +2,18 @@
 title: Kumano 运维平台
 summary: 以资源台账为起点建设轻量运维平台，持续打磨资源建模、接口设计与管理体验。
 stage: 项目实践
-stageOrder: 2
-order: 1
 status: in-progress
 topic: 运维平台开发
-dateKind: recorded
-start: "2026-12-25"
+dateKind: started
+start: "2026-12-11"
 next: 围绕资源台账完善关系建模与操作流程，再评估探测结果和 GPU 资产的接入方式。
 ---
 
 正在开发的轻量运维平台，希望把日常维护的资源及其关系组织起来，在实际项目中练习后端设计、数据建模和前端管理界面。
 
 项目地址：[xiaolaji404/kumano](https://github.com/xiaolaji404/kumano)。
+
+时间起点按[仓库首次提交](https://github.com/xiaolaji404/kumano/commit/a5b6acd5e86b3bb7279d57787d0861028d5835deac4f51d2a66aa3a87dca1394)记录，为北京时间 2026-12-11。
 
 ### 当前项目定位
 

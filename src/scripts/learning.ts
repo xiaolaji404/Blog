@@ -1,4 +1,5 @@
 import { navigate } from "astro:transitions/client";
+import { setupLiveLearningMap } from "./learning-map";
 
 let controller: AbortController | undefined;
 
@@ -17,6 +18,11 @@ function setupLearning() {
     }
     const note = document.getElementById(id);
     if (!(note instanceof HTMLDetailsElement) || !root.contains(note)) return;
+    let ancestor = note.parentElement?.closest("details");
+    while (ancestor && root.contains(ancestor)) {
+      ancestor.open = true;
+      ancestor = ancestor.parentElement?.closest("details");
+    }
     note.open = true;
     if (focus) note.querySelector("summary")?.focus({ preventScroll: true });
     return note;
@@ -54,6 +60,7 @@ function setupLearning() {
     signal,
   });
   revealNote(location.hash);
+  setupLiveLearningMap(root, signal);
 }
 
 document.addEventListener("astro:page-load", setupLearning);

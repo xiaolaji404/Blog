@@ -29,4 +29,11 @@ import Icon from "./Icon.astro";
     </span>
     <span>写作与阅读，都可以慢一点。</span>
   </div>
+  <nav class="container footer-filings" aria-label="网站备案信息">
+    {site.filings.map(({ label, url }) => (
+      <a href={url} target="_blank" rel="noopener noreferrer">
+        {label}
+      </a>
+    ))}
+  </nav>
 </footer>

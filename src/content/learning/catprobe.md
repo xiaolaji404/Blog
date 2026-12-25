@@ -2,18 +2,18 @@
 title: CatProbe 探测平台
 summary: 围绕服务可用性建设探测平台，逐步学习任务执行、结果存储、异常判断与告警闭环。
 stage: 项目实践
-stageOrder: 2
-order: 2
 status: in-progress
 topic: 服务探测
-dateKind: recorded
-start: "2026-12-25"
+dateKind: started
+start: "2026-12-18"
 next: 明确首批探测类型和结果模型，优先形成任务配置、执行、查询与异常确认的闭环。
 ---
 
 正在开发的探测平台，关注从外部验证服务是否可访问，以及出现异常时能否留下足够的定位线索。以下作为后续迭代和学习方向，具体实现进展持续补充。
 
 项目地址：[xiaolaji404/catprobe](https://github.com/xiaolaji404/catprobe)。
+
+时间起点按[仓库首次提交](https://github.com/xiaolaji404/catprobe/commit/995c4bebdc5106e296bb6f63039e3db11dd8c5ea7c835f0c128e0cf14c99df1c)记录，为北京时间 2026-12-18。
 
 ### 计划完善的方向
 

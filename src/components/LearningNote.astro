@@ -1,0 +1,78 @@
+---
+import Icon from "./Icon.astro";
+import { noteID, statusLabels } from "@/lib/learning-map";
+import { render, type CollectionEntry } from "astro:content";
+
+type Props = {
+  entry: CollectionEntry<"learning">;
+  parent?: CollectionEntry<"learning">;
+};
+const { entry, parent } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const startLabel =
+  data.dateKind === "recorded"
+    ? data.status === "planned"
+      ? "纳入计划"
+      : "开始记录"
+    : data.status === "planned"
+      ? "计划开始"
+      : "开始";
+const dateLabel = (value: string) => value.replaceAll("-", ".");
+---
+
+<details class="learning-note" id={noteID(entry.id)} data-status={data.status}>
+  <summary>
+    <span class="note-overview">
+      <span class="note-topic">{data.topic || data.stage}</span>
+      <span class="note-title">{data.title}</span>
+      <span class="note-summary">{data.summary}</span>
+    </span>
+    <span class="note-state">{statusLabels[data.status]}</span>
+    <span class="note-toggle" aria-hidden="true">
+      +
+    </span>
+  </summary>
+  <div class="note-content">
+    <dl class="note-dates">
+      <div>
+        <dt>{startLabel}</dt>
+        <dd>
+          <time datetime={data.start}>{dateLabel(data.start)}</time>
+        </dd>
+      </div>
+      {data.end && (
+        <div>
+          <dt>{data.status === "frozen" ? "停止" : "结束"}</dt>
+          <dd>
+            <time datetime={data.end}>{dateLabel(data.end)}</time>
+          </dd>
+        </div>
+      )}
+      {parent && (
+        <div>
+          <dt>沿自</dt>
+          <dd>
+            <a href={`#${encodeURIComponent(noteID(parent.id))}`} data-note-link>
+              {parent.data.title}
+            </a>
+          </dd>
+        </div>
+      )}
+    </dl>
+    {data.focus && <p class="note-focus">正在关注 / {data.focus}</p>}
+    {data.note && <p class="note-annotation">{data.note}</p>}
+    <div class="prose learning-prose">
+      <Content />
+    </div>
+    {data.next && (
+      <p class="note-next">
+        <Icon name="arrow" size={17} />
+        <span>
+          <strong>下一步</strong>
+          {data.next}
+        </span>
+      </p>
+    )}
+  </div>
+</details>

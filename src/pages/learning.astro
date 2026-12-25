@@ -1,53 +1,34 @@
 ---
 import Base from "@/layouts/BaseLayout.astro";
 import Icon from "@/components/Icon.astro";
+import LearningNote from "@/components/LearningNote.astro";
 import { site } from "@/config";
 import { todayInTimezone } from "@/lib/learning-layout";
 import { createLearningMap, noteID, statusLabels } from "@/lib/learning-map";
-import { getCollection, render } from "astro:content";
+import { groupLearningRecords } from "@/lib/learning-records";
+import { getCollection } from "astro:content";
 import "@/styles/learning.css";
 
-const items = (await getCollection("learning", ({ data }) => !data.draft)).sort(
-  (a, b) =>
-    a.data.stageOrder - b.data.stageOrder ||
-    a.data.order - b.data.order ||
-    a.id.localeCompare(b.id),
+const { items, latest, older } = groupLearningRecords(
+  await getCollection("learning", ({ data }) => !data.draft),
 );
 const date = todayInTimezone(site.timezone);
-const map = createLearningMap(
-  items.map(({ id, data }) => ({
-    id,
-    title: data.title,
-    summary: data.summary,
-    status: data.status,
-    topic: data.topic || data.stage,
-    parentId: data.parent || null,
-    start: data.start,
-    end: data.end || null,
-  })),
-  date,
-);
+const mapItems = items.map(({ id, data }) => ({
+  id,
+  title: data.title,
+  summary: data.summary,
+  status: data.status,
+  topic: data.topic || data.stage,
+  parentId: data.parent || null,
+  start: data.start,
+  end: data.end || null,
+}));
+const map = createLearningMap(mapItems, date);
 const byId = new Map(items.map((item) => [item.id, item]));
-const byBranchId = new Map(map.paths.map((branch) => [branch.id, branch]));
-const notes = await Promise.all(
-  items.map(async (entry) => ({
-    branch: byBranchId.get(entry.id)!,
-    entry,
-    ...(await render(entry)),
-  })),
-);
 const active = items.filter(({ data }) => ["watching", "in-progress"].includes(data.status));
 const current = active[0];
 const archived = items.filter(({ data }) => data.status === "completed").length;
 const planned = items.filter(({ data }) => data.status === "planned").length;
-const startLabel = (status: string, dateKind: string) =>
-  dateKind === "recorded"
-    ? status === "planned"
-      ? "纳入计划"
-      : "开始记录"
-    : status === "planned"
-      ? "计划开始"
-      : "开始";
 const dateLabel = (value: string) => value.replaceAll("-", ".");
 ---
 
@@ -100,9 +81,17 @@ const dateLabel = (value: string) => value.replaceAll("-", ".");
     {items.length ? (
       <>
         <section class="learning-sheet" aria-labelledby="map-title" data-pagefind-ignore>
+          <script
+            is:inline
+            type="application/json"
+            data-learning-map-data
+            set:html={JSON.stringify({ items: mapItems, timezone: site.timezone }).replaceAll(
+              "<",
+              "\\u003c",
+            )}
+          />
           <header class="sheet-heading">
             <div>
-              <span class="sheet-number">01</span>
               <h2 id="map-title">一张慢慢生长的地图</h2>
             </div>
             <a href="#learning-notes" class="text-link">
@@ -124,6 +113,7 @@ const dateLabel = (value: string) => value.replaceAll("-", ".");
           <div class="map-scroll" role="region" aria-label="学习路线图，可横向滚动" tabindex="0">
             <svg
               class="learning-map"
+              data-map-date={date}
               viewBox={`0 0 ${map.width} ${map.height}`}
               width={map.width}
               height={map.height}
@@ -133,14 +123,16 @@ const dateLabel = (value: string) => value.replaceAll("-", ".");
               <desc id="map-svg-description">
                 横轴表示学习开始、计划开始或纳入记录的时间，曲线表示事项的分叉与归档。每条记录的日期含义可在下方手记中查看。
               </desc>
-              {map.ticks.map((tick) => (
-                <g class="map-tick">
-                  <path d={`M ${tick.x} 35 L ${tick.x} ${map.height - 54}`} />
-                  <text x={tick.x} y={map.height - 24} text-anchor="middle">
-                    {tick.label.replace("-", ".")}
-                  </text>
-                </g>
-              ))}
+              <g data-learning-ticks>
+                {map.ticks.map((tick) => (
+                  <g class="map-tick">
+                    <path d={`M ${tick.x} 35 L ${tick.x} ${map.height - 54}`} />
+                    <text x={tick.x} y={map.height - 24} text-anchor="middle">
+                      {tick.label.replace("-", ".")}
+                    </text>
+                  </g>
+                ))}
+              </g>
               <path
                 class="map-trunk"
                 d={`M 32 ${map.axisY + 1} C 310 ${map.axisY - 3}, 790 ${map.axisY + 4}, 1085 ${map.axisY}`}
@@ -156,6 +148,7 @@ const dateLabel = (value: string) => value.replaceAll("-", ".");
                 <a
                   href={`#${encodeURIComponent(noteID(branch.id))}`}
                   class="map-branch"
+                  data-learning-id={branch.id}
                   data-status={branch.status}
                   data-note-link
                   aria-label={`${branch.title}，${statusLabels[branch.status]}，阅读手记`}
@@ -179,7 +172,7 @@ const dateLabel = (value: string) => value.replaceAll("-", ".");
                     y={branch.anchorY - 29}
                     text-anchor={branch.textAnchor}
                   >
-                    {branch.number} · {branch.title}
+                    {branch.title}
                   </text>
                   <text
                     class="branch-caption"
@@ -198,7 +191,9 @@ const dateLabel = (value: string) => value.replaceAll("-", ".");
             <span class="map-scroll-hint">
               左右滑动看完整地图 <Icon name="arrow" size={15} />
             </span>
-            <span class="sheet-date">{date.slice(0, 4)} / FIELD NOTES</span>
+            <span class="sheet-date" data-learning-year>
+              {date.slice(0, 4)} / FIELD NOTES
+            </span>
           </footer>
         </section>
 
@@ -218,70 +213,27 @@ const dateLabel = (value: string) => value.replaceAll("-", ".");
             </a>
           </header>
           <div class="notes-list">
-            {notes.map(({ branch, entry: { data }, Content }) => (
-              <details
-                class="learning-note"
-                id={noteID(branch.id)}
-                data-status={data.status}
-                open={branch.id === current?.id}
-              >
-                <summary>
-                  <span class="note-number">{branch.number}</span>
-                  <span class="note-overview">
-                    <span class="note-topic">{data.topic || data.stage}</span>
-                    <span class="note-title">{data.title}</span>
-                    <span class="note-summary">{data.summary}</span>
-                  </span>
-                  <span class="note-state">{statusLabels[data.status]}</span>
-                  <span class="note-toggle" aria-hidden="true">
-                    +
-                  </span>
-                </summary>
-                <div class="note-content">
-                  <dl class="note-dates">
-                    <div>
-                      <dt>{startLabel(data.status, data.dateKind)}</dt>
-                      <dd>
-                        <time datetime={data.start}>{dateLabel(data.start)}</time>
-                      </dd>
-                    </div>
-                    {data.end && (
-                      <div>
-                        <dt>{data.status === "frozen" ? "停止" : "结束"}</dt>
-                        <dd>
-                          <time datetime={data.end}>{dateLabel(data.end)}</time>
-                        </dd>
-                      </div>
-                    )}
-                    {data.parent && (
-                      <div>
-                        <dt>沿自</dt>
-                        <dd>
-                          <a href={`#${encodeURIComponent(noteID(data.parent))}`} data-note-link>
-                            {byId.get(data.parent)!.data.title}
-                          </a>
-                        </dd>
-                      </div>
-                    )}
-                  </dl>
-                  {data.focus && <p class="note-focus">正在关注 / {data.focus}</p>}
-                  {data.note && <p class="note-annotation">{data.note}</p>}
-                  <div class="prose learning-prose">
-                    <Content />
-                  </div>
-                  {data.next && (
-                    <p class="note-next">
-                      <Icon name="arrow" size={17} />
-                      <span>
-                        <strong>下一步</strong>
-                        {data.next}
-                      </span>
-                    </p>
-                  )}
-                </div>
-              </details>
+            {latest.map((entry) => (
+              <LearningNote entry={entry} parent={byId.get(entry.data.parent || "")} />
             ))}
           </div>
+          {older.length > 0 && (
+            <details class="learning-older" data-learning-older>
+              <summary>
+                <span>
+                  更早的记录 <small>共 {older.length} 条</small>
+                </span>
+                <span class="older-toggle" aria-hidden="true">
+                  +
+                </span>
+              </summary>
+              <div class="notes-list">
+                {older.map((entry) => (
+                  <LearningNote entry={entry} parent={byId.get(entry.data.parent || "")} />
+                ))}
+              </div>
+            </details>
+          )}
         </section>
       </>
     ) : (

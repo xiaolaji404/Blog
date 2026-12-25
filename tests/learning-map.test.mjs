@@ -32,7 +32,7 @@ test("远期计划、当天开始的事项和空地图都能生成有限且可�
   }
 });
 
-test("归档子事项连接父分支，保留明确的标题、顺序和状态", () => {
+test("归档子事项连接父分支，保留明确的标题和状态", () => {
   const map = createLearningMap(
     [
       item("parent", "2026-01-01"),
@@ -43,25 +43,22 @@ test("归档子事项连接父分支，保留明确的标题、顺序和状态",
   const child = map.paths.find(({ id }) => id === "child");
   assert.equal(child.parentId, "parent");
   assert.equal(child.closed, true);
-  assert.equal(child.number, "02");
   assert.equal(child.title, "child");
   assert.equal(child.active, false);
   assert.ok(child.path.includes("C"));
 });
 
-test("同一主线的编号遵循内容顺序，不被分支的时间和深度打散", () => {
+test("手记顺序调整后，子分支仍按父子关系连接", () => {
   const map = createLearningMap(
     [
-      item("parent", "2026-12-21"),
       item("child", "2026-12-23", "in-progress", null, "parent"),
       item("project", "2026-12-25"),
+      item("parent", "2026-12-21"),
     ],
     "2026-12-25",
   );
   const byId = new Map(map.paths.map((branch) => [branch.id, branch]));
-  assert.equal(byId.get("parent").number, "01");
-  assert.equal(byId.get("child").number, "02");
-  assert.equal(byId.get("project").number, "03");
+  assert.equal(byId.get("child").parentId, "parent");
   assert.deepEqual(
     map.paths.map(({ id }) => id),
     ["parent", "project", "child"],

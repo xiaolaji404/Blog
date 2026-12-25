@@ -76,8 +76,6 @@ const learning = defineCollection({
     title: z.string().min(1),
     summary: z.string().trim().min(1).max(80),
     stage: z.string().min(1),
-    stageOrder: z.number().int().min(1),
-    order: z.number().int().min(1),
     status: z
       .enum(["planned", "watching", "in-progress", "paused", "settling", "completed", "frozen"])
       .default("planned"),

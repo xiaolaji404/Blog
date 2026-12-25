@@ -2,18 +2,18 @@
 title: ShuShuYouShu 小程序
 summary: 开发支持日常记账和每月固定订阅管理的微信小程序，打磨个人收支记录与周期费用管理。
 stage: 项目实践
-stageOrder: 2
-order: 3
 status: in-progress
 topic: 微信小程序开发
-dateKind: recorded
-start: "2026-12-25"
+dateKind: started
+start: "2026-12-03"
 next: 围绕日常记账与每月固定订阅两条流程，明确金额、日期和账单之间的关联规则。
 ---
 
 正在开发的微信小程序，围绕日常记账和每月固定订阅管理两个场景展开。希望让零散支出与持续发生的订阅费用都能被清楚记录，也借此练习完整产品流程的设计与实现。
 
 项目地址：[xiaolaji404/ShuShuYouShu](https://github.com/xiaolaji404/ShuShuYouShu)。
+
+时间起点按[仓库首次提交](https://github.com/xiaolaji404/ShuShuYouShu/commit/b492b8009f79f62fe5769ffe17edf77fe1037294)记录，为北京时间 2026-12-03。
 
 ### 两条核心流程
 
